@@ -2,22 +2,39 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
 
-/**
- * The supplied logo files have a white background. mix-blend-multiply hides it on light surfaces,
- * and in dark mode the logo sits on a white tile. Swap in transparent SVGs later and drop both tricks.
- */
-export function Logo({ variant = 'wordmark', className, href = '/' }: { variant?: 'wordmark' | 'mark'; className?: string; href?: string | null }) {
-  const img =
-    variant === 'mark' ? (
-      <Image src="/brand/quvex-mark.jpg" alt="Quvex" width={64} height={64} priority className="size-9 object-contain" />
+interface LogoProps {
+  variant?: 'wordmark' | 'mark';
+  /** `auto` follows the theme (navy on light, white on dark). `light` forces white ink for photo and dark backgrounds. */
+  tone?: 'auto' | 'light';
+  className?: string;
+  /** Pass null to render without a link. */
+  href?: string | null;
+}
+
+const SRC = {
+  wordmark: { dark: '/brand/quvex-wordmark.png', light: '/brand/quvex-wordmark-light.png', w: 1356, h: 359, cls: 'h-8' },
+  mark: { dark: '/brand/quvex-mark.png', light: '/brand/quvex-mark-light.png', w: 722, h: 690, cls: 'h-9' },
+} as const;
+
+export function Logo({ variant = 'wordmark', tone = 'auto', className, href = '/' }: LogoProps) {
+  const s = SRC[variant];
+  const img = (src: string, extra?: string) => (
+    <Image src={src} alt="" width={s.w} height={s.h} priority className={cn(s.cls, 'w-auto object-contain', extra)} />
+  );
+  const content =
+    tone === 'light' ? (
+      img(s.light)
     ) : (
-      <Image src="/brand/quvex-wordmark.jpg" alt="Quvex" width={158} height={67} priority className="h-8 w-auto object-contain" />
+      <>
+        {img(s.dark, 'dark:hidden')}
+        {img(s.light, 'hidden dark:block')}
+      </>
     );
-  const wrapper = cn('inline-flex items-center mix-blend-multiply dark:rounded-lg dark:bg-white dark:px-2 dark:py-0.5 dark:mix-blend-normal', className);
-  if (href === null) return <span className={wrapper}>{img}</span>;
+  const cls = cn('inline-flex items-center', className);
+  if (href === null) return <span className={cls} role="img" aria-label="Quvex">{content}</span>;
   return (
-    <Link href={href} aria-label="Quvex home" className={wrapper}>
-      {img}
+    <Link href={href} aria-label="Quvex home" className={cls}>
+      {content}
     </Link>
   );
 }

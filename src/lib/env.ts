@@ -12,6 +12,9 @@ export const env = {
 
 export const isProd = env.appEnv === 'prod';
 
+/** True when Supabase is configured. Auth-aware code degrades to "signed out" instead of crashing when it is not. */
+export const hasSupabase = Boolean(env.supabaseUrl && env.supabaseAnonKey);
+
 export function requireEnv(name: 'supabaseUrl' | 'supabaseAnonKey'): string {
   const value = env[name];
   if (!value) {

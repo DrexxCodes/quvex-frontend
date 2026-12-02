@@ -39,3 +39,11 @@ payment or payout is in flight. Pass primary actions via `footer`.
 
 `APP_ENV` picks `.env.local` or `.env.prod`. Only `NEXT_PUBLIC_*` values reach the browser. `/design` is hidden when
 `APP_ENV=prod`.
+
+## Auth and routing
+
+- Sign-in, sign-up and password reset call Supabase Auth from the browser. Roles and the business profile come from the backend (`/auth/me`).
+- `src/proxy.ts` is UX-level protection only. The backend and RLS enforce the same rules.
+- Server Components read the session with `getSessionContext()` (`features/auth/server.ts`). Client components use `useSession()` / `useMe()`.
+- Redirect targets pass through `safeNext()` so `?next=` cannot leave the site.
+- URLs: seller dashboard `/dashboard/*`, admin `/admin/*`, public store `/seller/@username`.

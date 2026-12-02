@@ -1,9 +1,11 @@
 import { DashboardShell } from '@/components/layout/DashboardShell';
+import { BusinessBanner } from '@/features/auth';
+import { getSessionContext } from '@/features/auth/server';
 
-/** Seller dashboard chrome. Stage 10 adds the "Your business is suspended" banner via the `banner` prop. */
-export default function SellerLayout({ children }: { children: React.ReactNode }) {
+export default async function SellerLayout({ children }: { children: React.ReactNode }) {
+  const ctx = await getSessionContext();
   return (
-    <DashboardShell title="Seller" navKey="seller">
+    <DashboardShell title="Seller" navKey="seller" banner={<BusinessBanner business={ctx?.business ?? null} />}>
       {children}
     </DashboardShell>
   );

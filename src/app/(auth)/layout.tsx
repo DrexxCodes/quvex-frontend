@@ -1,7 +1,4 @@
-/**
- * Auth screens are full-viewport background images with the headline sitting directly on the image
- * (no card, no backdrop). Stage 1 builds them. Until then this is a plain frame.
- */
+/** Each auth page renders <AuthShell>, a full-viewport image with the headline directly on it. No chrome here. */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  return <main className="grid min-h-dvh place-items-center p-6">{children}</main>;
+  return children;
 }

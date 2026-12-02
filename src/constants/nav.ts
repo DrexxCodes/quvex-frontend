@@ -17,12 +17,12 @@ export const BOTTOM_NAV: NavItem[] = [
 ];
 
 export const SELLER_NAV: NavItem[] = [
-  { label: 'Overview', href: '/seller', icon: Gauge },
-  { label: 'Products', href: '/seller/products', icon: Package },
-  { label: 'Inventory', href: '/seller/inventory', icon: Boxes },
-  { label: 'Orders', href: '/seller/orders', icon: ShoppingBag },
-  { label: 'Wallet', href: '/seller/wallet', icon: Wallet },
-  { label: 'Settings', href: '/seller/settings', icon: Settings },
+  { label: 'Overview', href: '/dashboard', icon: Gauge },
+  { label: 'Products', href: '/dashboard/products', icon: Package },
+  { label: 'Inventory', href: '/dashboard/inventory', icon: Boxes },
+  { label: 'Orders', href: '/dashboard/orders', icon: ShoppingBag },
+  { label: 'Wallet', href: '/dashboard/wallet', icon: Wallet },
+  { label: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
 
 export const ADMIN_NAV: NavItem[] = [

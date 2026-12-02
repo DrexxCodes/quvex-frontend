@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HeaderAuth } from '@/features/auth';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -22,9 +23,7 @@ export function TopBar() {
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
-          <Link href="/login" className="tap hidden items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover md:inline-flex">
-            Sign in
-          </Link>
+          <HeaderAuth />
         </div>
       </div>
     </header>

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { ADMIN_NAV, SELLER_NAV } from '@/constants/nav';
 import type { NavItem } from '@/constants/nav';
 import { cn } from '@/lib/cn';
+import { SignOutButton } from '@/features/auth';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -87,8 +88,9 @@ export function DashboardShell({ title, navKey, banner, children }: { title: str
                 <Menu className="size-5" aria-hidden="true" />
               </Button>
               <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
-              <div className="ml-auto">
+              <div className="ml-auto flex items-center gap-1">
                 <ThemeToggle />
+                <SignOutButton variant="ghost" iconOnly />
               </div>
             </div>
           </header>
