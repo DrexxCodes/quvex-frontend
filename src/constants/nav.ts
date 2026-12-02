@@ -1,0 +1,36 @@
+import { Boxes, CalendarDays, Gauge, Home, LayoutGrid, Package, Settings, ShieldCheck, ShoppingBag, ShoppingCart, Store, User, Wallet, Wrench } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+}
+
+/** Mobile glass bottom nav: Home, Categories, Lodges, Cart, Account. */
+export const BOTTOM_NAV: NavItem[] = [
+  { label: 'Home', href: '/', icon: Home },
+  { label: 'Categories', href: '/categories', icon: LayoutGrid },
+  { label: 'Lodges', href: '/lodges', icon: Store },
+  { label: 'Cart', href: '/cart', icon: ShoppingCart },
+  { label: 'Account', href: '/account', icon: User },
+];
+
+export const SELLER_NAV: NavItem[] = [
+  { label: 'Overview', href: '/seller', icon: Gauge },
+  { label: 'Products', href: '/seller/products', icon: Package },
+  { label: 'Inventory', href: '/seller/inventory', icon: Boxes },
+  { label: 'Orders', href: '/seller/orders', icon: ShoppingBag },
+  { label: 'Wallet', href: '/seller/wallet', icon: Wallet },
+  { label: 'Settings', href: '/seller/settings', icon: Settings },
+];
+
+export const ADMIN_NAV: NavItem[] = [
+  { label: 'Overview', href: '/admin', icon: Gauge },
+  { label: 'Businesses', href: '/admin/businesses', icon: Store },
+  { label: 'Catalogue', href: '/admin/catalogue', icon: LayoutGrid },
+  { label: 'Money', href: '/admin/money', icon: Wallet },
+  { label: 'Payout controls', href: '/admin/payout-controls', icon: CalendarDays },
+  { label: 'Verification', href: '/admin/verification', icon: ShieldCheck },
+  { label: 'Settings', href: '/admin/settings', icon: Wrench },
+];
