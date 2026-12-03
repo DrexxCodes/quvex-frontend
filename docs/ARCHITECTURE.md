@@ -47,3 +47,9 @@ payment or payout is in flight. Pass primary actions via `footer`.
 - Server Components read the session with `getSessionContext()` (`features/auth/server.ts`). Client components use `useSession()` / `useMe()`.
 - Redirect targets pass through `safeNext()` so `?next=` cannot leave the site.
 - URLs: seller dashboard `/dashboard/*`, admin `/admin/*`, public store `/seller/@username`.
+
+## Catalogue
+
+- Browse pages render the first page of products on the server and fetch the rest from the browser with a cursor. The grid remounts when the query changes (React `key`), so scroll state never leaks between searches.
+- Do not add `loading.tsx` to a route that calls `notFound()` and must return a real 404 status.
+- Realtime subscriptions are for admin screens only. Public pages rely on short caches.

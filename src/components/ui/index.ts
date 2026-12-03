@@ -5,5 +5,6 @@ export type { ButtonProps } from './Button';
 export { Card } from './Card';
 export { Chip } from './Chip';
 export { Skeleton } from './Skeleton';
+export { Switch } from './Switch';
 export { Field, Input, Textarea } from './Input';
 export type { FieldProps } from './Input';

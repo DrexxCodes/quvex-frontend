@@ -1,5 +1,23 @@
 # Changelog
 
+## Stage 2: Catalogue (2 Dec 2026)
+
+- Public: `/categories` (all categories with live stored counts), `/categories/[slug]` (first 20 products rendered on the server, then infinite scroll with a cursor),
+  `/search` (site wide). Home page now has a "Shop by category" section from the same one-query categories call.
+- Filters live in a bottom sheet (also on large screens): price range in naira (sent as kobo), condition, in stock only, sort. Sub category chips, a search box,
+  removable active-filter pills and a sort select sit above the grid. All filter state is in the URL, so results are shareable and survive refresh.
+  The category's product count shows when no filter is active.
+- Product cards (image, sold out and condition badges, price with compare-at, seller link with DiceBear fallback avatar), skeleton grid, empty and error states.
+  An unreachable API shows a friendly state instead of crashing a page; the first page is retried from the browser.
+- Admin `/admin/catalogue`: add, edit, hide and delete categories; icon picker; optional image upload (compressed in the browser, admin-only bucket);
+  sub category sheet (add, rename, hide, delete, reorder); drag to reorder or use the arrows (keyboard and touch); delete refused with the reason when products use it;
+  **Recount** repair button; product counts update live through Supabase Realtime (admin screen only, so shoppers do not hold a socket open).
+- UI kit: `Switch`. Shared: `useInView` (infinite scroll), `plural()` in `lib/format`. `features/auth` now also exports `useSession` and `useSupabase`.
+- New feature folder `features/catalog` (types, constants, filters, schemas, api, hooks, components, `server.ts` loaders). Public pages use short data caching (30s categories, 15s first product page).
+- Removed the `loading.tsx` idea on the category page on purpose: streaming a skeleton sends status 200 before `notFound()` runs, which would make unknown categories soft 404s.
+- Tests: 57 (was 45): URL filter parsing and building (including naira to kobo), reorder helper, category form schema.
+- Not run in a browser yet: the admin screen and Realtime need a real Supabase project. Product links point at `/product/:id`, which arrives with the product pages (Stage 3 and 7).
+
 ## Stage 1: Auth and roles (2 Dec 2026)
 
 - Full-image auth screens (login, signup, forgot, reset, verify email): headline directly on the image, no card, translucent inputs, emerald button.

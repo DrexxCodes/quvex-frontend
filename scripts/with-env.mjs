@@ -19,6 +19,8 @@ if ((appEnv !== 'local' && appEnv !== 'prod') || cmd.length === 0) {
   process.exit(1);
 }
 
+// That way the env is properly loaded.
+
 const file = resolve(process.cwd(), `.env.${appEnv}`);
 if (existsSync(file)) config({ path: file, quiet: true });
 else console.warn(`[with-env] ${file} not found, relying on the process environment`);

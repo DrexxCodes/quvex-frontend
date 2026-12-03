@@ -26,3 +26,8 @@ export function slugify(text: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 }
+
+/** 1 product, 2 products. Counts over 999 get thousands separators (1,204). */
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n.toLocaleString('en-NG')} ${n === 1 ? one : many}`;
+}
