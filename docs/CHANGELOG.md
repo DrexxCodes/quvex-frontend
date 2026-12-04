@@ -1,5 +1,15 @@
 # Changelog
 
+## Stage 4: Admin settings and Paystack (4 Dec 2026)
+
+- Admin `/admin` overview (pending approvals, Paystack state, upload fee, platform fee tiles), `/admin/settings` and `/admin/approvals`, plus an Approvals nav item.
+- Settings: approval toggles, upload fee toggle and amount, and a "Money and timing" card for the other rules. Toggles save the moment they are flipped and show the server's answer (for example "needs Paystack keys").
+- Paystack card: masked key hints, mode badge, Test connection, and a keys sheet that tests before saving. Keys are never shown again after saving.
+- Approvals: oldest first with search and infinite scroll, a review sheet (photos, price, description, options, store) with Approve and Reject (reason required).
+- Seller flow follows the rules without a reload: `usePublicSettings` refetches on mount and tab focus. Button reads "Submit for review" when approvals are on; a 402 opens the upload fee sheet; Paystack returns to the edit page, the payment is verified and publishing continues. New "In review" and "Rejected" tabs, a submitted notice, and an in-review banner on the product.
+- `ApiError` now carries `details`. Tests: 102 (was 96).
+- Not browser-checked against a live Paystack account yet: do one test-mode payment end to end.
+
 ## Stage 3: Seller products (3 Dec 2026)
 
 - Restyled Stages 0 to 2 to the inspo set: mint canvas with white rounded cards, soft shadows, pill chips and buttons, a new `soft` button variant and `--soft` token.

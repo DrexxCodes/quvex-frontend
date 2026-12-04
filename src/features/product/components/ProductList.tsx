@@ -3,7 +3,9 @@
 import { AlertTriangle, MoreHorizontal, Package, Plus, Search } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { ApiError } from '@/lib/api';
 import { Sheet } from '@/components/sheet';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -60,7 +62,8 @@ function actionsFor(p: ProductListItem): Array<{ act: Act; label: string; danger
   return a;
 }
 
-export function ProductList({ published }: { published?: boolean }) {
+export function ProductList({ published, submitted }: { published?: boolean; submitted?: boolean }) {
+  const router = useRouter();
   const [tab, setTab] = useState<ListTab>('all');
   const [q, setQ] = useState('');
   const list = useProductList(tab, q);
@@ -78,7 +81,9 @@ export function ProductList({ published }: { published?: boolean }) {
       setRow(null);
       setConfirm(null);
     } catch (e) {
-      setErr(errorText(e));
+      // The upload fee is paid on the edit page, where the Paystack checkout and the return trip live.
+      if (act === 'publish' && e instanceof ApiError && e.code === 'PAYMENT_REQUIRED') router.push(`/dashboard/products/${p.id}/edit`);
+      else setErr(errorText(e));
     } finally {
       setBusy(false);
     }
@@ -104,6 +109,7 @@ export function ProductList({ published }: { published?: boolean }) {
       </div>
 
       {published ? <p role="status" className="rounded-card bg-success-soft px-4 py-3 text-sm text-success">Published. Your product is live.</p> : null}
+      {submitted ? <p role="status" className="rounded-card bg-info-soft px-4 py-3 text-sm text-info">Submitted for review. It goes live as soon as an admin approves it.</p> : null}
 
       <Card className="space-y-4 p-4 sm:p-5">
         <div className="relative">

@@ -1,4 +1,4 @@
-import { Boxes, CalendarDays, Gauge, Home, LayoutGrid, Package, Settings, ShieldCheck, ShoppingBag, ShoppingCart, Store, User, Wallet, Wrench } from 'lucide-react';
+import { Boxes, ClipboardCheck, CalendarDays, Gauge, Home, LayoutGrid, Package, Settings, ShieldCheck, ShoppingBag, ShoppingCart, Store, User, Wallet, Wrench } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface NavItem {
@@ -41,6 +41,7 @@ export const ADMIN_SECTIONS: NavSection[] = [
     heading: 'General',
     items: [
       { label: 'Overview', href: '/admin', icon: Gauge },
+      { label: 'Approvals', href: '/admin/approvals', icon: ClipboardCheck },
       { label: 'Businesses', href: '/admin/businesses', icon: Store },
       { label: 'Catalogue', href: '/admin/catalogue', icon: LayoutGrid },
       { label: 'Money', href: '/admin/money', icon: Wallet },

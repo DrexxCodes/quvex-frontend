@@ -3,7 +3,7 @@
 import { ArrowLeft, Check, Eye, Save } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -12,6 +12,8 @@ import { Field, Input, Textarea } from '@/components/ui/Input';
 import { Switch } from '@/components/ui/Switch';
 import { ApiError } from '@/lib/api';
 import { productApi } from '../api';
+import { usePublicSettings } from '@/features/settings';
+import { formatNaira } from '@/lib/format';
 import { STATUS_LABEL, STATUS_TONE } from '../constants';
 import { emptyForm, formErrors, formIssues, toForm, toPayload } from '../form';
 import type { FormValue } from '../form';
@@ -21,6 +23,7 @@ import type { SellerProduct } from '../types';
 import { BuyerPreviewSheet } from './BuyerPreviewSheet';
 import { MediaUploader } from './MediaUploader';
 import { PublishChecklist } from './PublishChecklist';
+import { UploadFeeSheet } from './UploadFeeSheet';
 import { RichTextEditor } from './RichTextEditor';
 import { VariationsEditor } from './VariationsEditor';
 
@@ -40,9 +43,10 @@ export function publishBlock(storeStatus: string | null, blockPublishing = false
   return null;
 }
 
-export function ProductForm({ initial, storeStatus, blockPublishing = false }: { initial?: SellerProduct; storeStatus: string | null; blockPublishing?: boolean }) {
+export function ProductForm({ initial, storeStatus, blockPublishing = false, returnReference = null }: { initial?: SellerProduct; storeStatus: string | null; blockPublishing?: boolean; returnReference?: string | null }) {
   const router = useRouter();
-  const { run, userId } = useSellerApi();
+  const { run, userId, signedIn } = useSellerApi();
+  const checkedReturn = useRef(false);
   const { categories, failed } = useCategories();
 
   const [product, setProduct] = useState<SellerProduct | undefined>(initial);
@@ -52,6 +56,8 @@ export function ProductForm({ initial, storeStatus, blockPublishing = false }: {
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [fee, setFee] = useState<{ amountKobo: number } | null>(null);
+  const { settings: platform } = usePublicSettings();
 
   const set = <K extends keyof FormValue>(k: K, v: FormValue[K]) => setForm((f) => ({ ...f, [k]: v }));
   const errors = useMemo(() => formErrors(form), [form]);
@@ -106,23 +112,66 @@ export function ProductForm({ initial, storeStatus, blockPublishing = false }: {
     if (p) setNotice({ tone: 'ok', text: live ? 'Changes saved.' : 'Draft saved.' });
   }
 
+  /** Sends a saved product to the server's publish rules: live, in review, or "pay the fee first". */
+  async function submit(p: SellerProduct): Promise<boolean> {
+    try {
+      const done = await run((t) => productApi.status(t, p.id, 'publish'));
+      setSavedJson(JSON.stringify(toForm(p)));
+      router.push(done.status === 'pending_review' ? '/dashboard/products?submitted=1' : '/dashboard/products?published=1');
+      router.refresh();
+      return true;
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'PAYMENT_REQUIRED') {
+        const amount = (e.details as { amountKobo?: number } | undefined)?.amountKobo;
+        setFee({ amountKobo: typeof amount === 'number' ? amount : (platform?.uploadPaymentAmountKobo ?? 0) });
+        setNotice({ tone: 'ok', text: 'Saved as a draft. Pay the upload fee to publish.' });
+        return false;
+      }
+      const missing = e instanceof ApiError && e.code === 'PUBLISH_INCOMPLETE';
+      setNotice({ tone: 'error', text: missing ? 'Saved as a draft, but it is not ready to publish yet. See the checklist.' : `Saved as a draft. ${errorText(e)}` });
+      return false;
+    }
+  }
+
   async function publish() {
     setBusy('publish');
     setNotice(null);
     const p = await save();
-    if (p) {
-      try {
-        await run((t) => productApi.status(t, p.id, 'publish'));
-        setSavedJson(JSON.stringify(toForm(p)));
-        router.push('/dashboard/products?published=1');
-        router.refresh();
-        return;
-      } catch (e) {
-        const missing = e instanceof ApiError && e.code === 'PUBLISH_INCOMPLETE';
-        setNotice({ tone: 'error', text: missing ? 'Saved as a draft, but it is not ready to publish yet. See the checklist.' : `Saved as a draft. ${errorText(e)}` });
-      }
-    }
+    if (p && (await submit(p))) return;
     setBusy(null);
+  }
+
+  /** Back from Paystack: confirm the payment with the server, then finish publishing if it went through. */
+  useEffect(() => {
+    if (!returnReference || !product || !signedIn || checkedReturn.current) return;
+    checkedReturn.current = true;
+    setBusy('publish');
+    run((t) => productApi.verifyUploadPayment(t, product.id, returnReference))
+      .then(async (r) => {
+        if (r.status === 'paid') {
+          setNotice({ tone: 'ok', text: `Payment of ${formatNaira(r.amountKobo)} received. Publishing...` });
+          if (await submit(product)) return;
+        } else if (r.status === 'pending') {
+          setNotice({ tone: 'error', text: 'Your payment is still being confirmed. Wait a moment, then press Publish again.' });
+        } else {
+          setNotice({ tone: 'error', text: 'The payment did not go through. You were not charged. Press Publish to try again.' });
+        }
+        setBusy(null);
+      })
+      .catch((e) => {
+        setNotice({ tone: 'error', text: errorText(e) });
+        setBusy(null);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per return from Paystack
+  }, [returnReference, product, signedIn]);
+
+  const needsFee = Boolean(platform?.uploadPaymentEnabled) && !product?.uploadPaid;
+  const publishLabel = platform?.approvalRequiredProducts ? 'Submit for review' : 'Publish';
+
+  async function payFee(): Promise<string> {
+    if (!product) throw new Error('Save the product first.');
+    const c = await run((t) => productApi.startUploadPayment(t, product.id));
+    return c.authorizationUrl;
   }
 
   const ro = busy !== null;
@@ -137,7 +186,7 @@ export function ProductForm({ initial, storeStatus, blockPublishing = false }: {
       {!live ? (
         <Button onClick={publish} loading={busy === 'publish'} disabled={ro || block !== null || issues.length > 0} title={block ?? (issues[0]?.message || undefined)}>
           <Check className="size-4" aria-hidden="true" />
-          Publish
+          {publishLabel}
         </Button>
       ) : null}
     </>
@@ -167,6 +216,12 @@ export function ProductForm({ initial, storeStatus, blockPublishing = false }: {
       </div>
 
       {block ? <p className="rounded-card bg-warning-soft px-4 py-3 text-sm text-warning">{block}</p> : null}
+      {status === 'pending_review' ? <p role="status" className="rounded-card bg-info-soft px-4 py-3 text-sm text-info">This product is waiting for admin review. You can still edit it, but it stays hidden until it is approved.</p> : null}
+      {!live && status !== 'pending_review' && (needsFee || platform?.approvalRequiredProducts) ? (
+        <p role="status" className="rounded-card bg-muted px-4 py-3 text-sm text-muted-foreground">
+          {[needsFee ? `Listing costs a one-time ${formatNaira(platform?.uploadPaymentAmountKobo ?? 0)} upload fee.` : null, platform?.approvalRequiredProducts ? 'An admin reviews each product before it goes live.' : null].filter(Boolean).join(' ')}
+        </p>
+      ) : null}
       {product?.status === 'rejected' && product.rejectionReason ? <p className="rounded-card bg-danger-soft px-4 py-3 text-sm text-danger">Not approved: {product.rejectionReason}</p> : null}
       {notice ? (
         <p role={notice.tone === 'error' ? 'alert' : 'status'} className={`rounded-card px-4 py-3 text-sm ${notice.tone === 'error' ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}`}>
@@ -320,6 +375,7 @@ export function ProductForm({ initial, storeStatus, blockPublishing = false }: {
       </div>
 
       <BuyerPreviewSheet open={preview} onClose={() => setPreview(false)} form={form} />
+      <UploadFeeSheet open={fee !== null} onOpenChange={(o) => !o && setFee(null)} amountKobo={fee?.amountKobo ?? 0} onPay={payFee} />
     </div>
   );
 }

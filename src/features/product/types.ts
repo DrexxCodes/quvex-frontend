@@ -57,6 +57,8 @@ export interface SellerProduct {
   lowStock: boolean;
   fulfilmentNote: string | null;
   rejectionReason: string | null;
+  /** The one-time upload fee is paid for this listing. */
+  uploadPaid: boolean;
   coverUrl: string | null;
   media: MediaItem[];
   variationGroups: VariationGroup[];
@@ -123,4 +125,16 @@ export interface ProductPayload {
     required: boolean;
     values: Array<{ id?: string; label: string; priceAdjustmentKobo: number; quantity: number | null; skuSuffix: string | null; imageUrl: string | null }>;
   }>;
+}
+
+export interface UploadCheckout {
+  reference: string;
+  authorizationUrl: string;
+  amountKobo: number;
+}
+
+export interface PaymentCheck {
+  status: 'paid' | 'pending' | 'failed';
+  amountKobo: number;
+  reference: string;
 }

@@ -11,7 +11,7 @@ import type { SellerProduct } from '../types';
 import { ProductForm } from './ProductForm';
 
 /** Loads the seller's product in the browser (the API needs their token), then shows the form. */
-export function EditProduct({ id, storeStatus, blockPublishing }: { id: string; storeStatus: string | null; blockPublishing: boolean }) {
+export function EditProduct({ id, storeStatus, blockPublishing, returnReference = null }: { id: string; storeStatus: string | null; blockPublishing: boolean; returnReference?: string | null }) {
   const { run, signedIn } = useSellerApi();
   const [product, setProduct] = useState<SellerProduct | null>(null);
   const [error, setError] = useState<{ missing: boolean; text: string } | null>(null);
@@ -40,5 +40,5 @@ export function EditProduct({ id, storeStatus, blockPublishing }: { id: string; 
       </div>
     );
   }
-  return <ProductForm initial={product} storeStatus={storeStatus} blockPublishing={blockPublishing} />;
+  return <ProductForm initial={product} storeStatus={storeStatus} blockPublishing={blockPublishing} returnReference={returnReference} />;
 }

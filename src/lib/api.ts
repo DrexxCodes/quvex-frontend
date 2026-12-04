@@ -6,6 +6,7 @@ export class ApiError extends Error {
     public code: string,
     message: string,
     public requestId?: string,
+    public details?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -36,7 +37,7 @@ export async function api<T>(path: string, { body, token, headers, ...init }: Op
 
   if (!res.ok) {
     const e = data?.error;
-    throw new ApiError(res.status, e?.code ?? 'ERROR', e?.message ?? res.statusText, e?.requestId);
+    throw new ApiError(res.status, e?.code ?? 'ERROR', e?.message ?? res.statusText, e?.requestId, e?.details);
   }
   return data as T;
 }

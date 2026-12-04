@@ -34,6 +34,8 @@ export const STATUS_TONE: Record<ProductStatus, BadgeTone> = {
 export const LIST_TABS = [
   { key: 'all', label: 'All' },
   { key: 'active', label: 'Active' },
+  { key: 'pending_review', label: 'In review' },
+  { key: 'rejected', label: 'Rejected' },
   { key: 'draft', label: 'Drafts' },
   { key: 'paused', label: 'Paused' },
   { key: 'sold_out', label: 'Sold out' },

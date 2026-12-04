@@ -1,5 +1,5 @@
 import { api } from '@/lib/api';
-import type { ProductListPage, ProductPayload, SellerProduct, StatusAction } from './types';
+import type { PaymentCheck, ProductListPage, ProductPayload, SellerProduct, StatusAction, UploadCheckout } from './types';
 
 const base = '/seller/products';
 
@@ -12,4 +12,8 @@ export const productApi = {
   remove: (token: string, id: string) => api<{ ok: true }>(`${base}/${id}`, { method: 'DELETE', token }),
   status: (token: string, id: string, action: StatusAction) => api<{ product: SellerProduct }>(`${base}/${id}/status`, { method: 'POST', token, body: { action } }).then((r) => r.product),
   duplicate: (token: string, id: string) => api<{ product: SellerProduct }>(`${base}/${id}/duplicate`, { method: 'POST', token }).then((r) => r.product),
+  /** Opens (or reuses) the one-time upload fee checkout. Redirect the seller to `authorizationUrl`. */
+  startUploadPayment: (token: string, id: string) => api<UploadCheckout>(`${base}/${id}/upload-payment`, { method: 'POST', token }),
+  /** Asks the server to confirm the payment with Paystack. Safe to call repeatedly. */
+  verifyUploadPayment: (token: string, id: string, reference: string) => api<PaymentCheck>(`${base}/${id}/upload-payment/verify`, { method: 'POST', token, body: { reference } }),
 };
