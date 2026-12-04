@@ -8,6 +8,8 @@ export const env = {
   apiUrl: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000',
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '',
+  /** Show "Continue with Google". Turn the Google provider on in Supabase Auth first. */
+  googleAuth: process.env.NEXT_PUBLIC_ENABLE_GOOGLE_AUTH === 'true',
 } as const;
 
 export const isProd = env.appEnv === 'prod';

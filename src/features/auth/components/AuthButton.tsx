@@ -34,3 +34,26 @@ export function AuthNotice({ tone, children }: { tone: 'error' | 'success' | 'in
     </div>
   );
 }
+
+/** The hand-drawn underline from the inspo headline ("Simplify management with our dashboard."), under one word. */
+export function Underlined({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="relative inline-block">
+      {children}
+      <svg aria-hidden="true" viewBox="0 0 200 12" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-2.5 w-full text-emerald-300">
+        <path d="M2 8 C 40 2, 90 2, 130 6 S 185 9, 198 4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
+/** "Or continue with" rule, as in the inspo login. */
+export function OrDivider({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3 text-sm text-white/75" role="separator">
+      <span className="h-px flex-1 bg-white/25" />
+      {children}
+      <span className="h-px flex-1 bg-white/25" />
+    </div>
+  );
+}

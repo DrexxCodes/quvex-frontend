@@ -31,3 +31,25 @@ export function slugify(text: string): string {
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n.toLocaleString('en-NG')} ${n === 1 ? one : many}`;
 }
+
+/**
+ * Naira text from a form field to integer kobo, with no floating point: "5,000.5" is 500050.
+ * Empty text is null. Anything that is not a plain amount (letters, 3 decimals, negatives) is also null: check `isMoney` first to tell them apart.
+ */
+export function nairaToKobo(text: string): number | null {
+  const t = text.replace(/[,\s]/g, '');
+  const m = /^(\d{1,10})(?:\.(\d{0,2}))?$/.exec(t);
+  if (!m) return null;
+  return Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0'));
+}
+
+/** True for empty text or a plain naira amount with at most 2 decimals. */
+export const isMoney = (text: string): boolean => text.trim() === '' || nairaToKobo(text) !== null;
+
+/** Integer kobo back into an editable field: 500000 is "5000", 500050 is "5000.50". */
+export function koboToNairaText(kobo: number | null): string {
+  if (kobo === null) return '';
+  const whole = Math.floor(kobo / 100);
+  const frac = kobo % 100;
+  return frac === 0 ? String(whole) : `${whole}.${String(frac).padStart(2, '0')}`;
+}

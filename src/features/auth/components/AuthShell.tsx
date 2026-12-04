@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Logo } from '@/components/layout/Logo';
 
 interface AuthShellProps {
-  title: string;
+  title: ReactNode;
   subtitle: string;
   children: ReactNode;
   footer?: ReactNode;

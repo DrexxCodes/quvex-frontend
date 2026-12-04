@@ -10,6 +10,7 @@ import { safeNext } from '../redirect';
 import { fieldErrors, signupSchema } from '../schemas';
 import { AuthButton, AuthNotice } from './AuthButton';
 import { AuthField } from './AuthField';
+import { GoogleButton } from './GoogleButton';
 
 export function SignupForm() {
   const router = useRouter();
@@ -60,6 +61,7 @@ export function SignupForm() {
       <AuthField label="Phone (optional)" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="0801 234 5678" error={errors.phone} />
       <AuthField label="Password" name="password" type="password" autoComplete="new-password" placeholder="8+ characters, a letter and a number" error={errors.password} />
       <AuthButton loading={busy}>Create account</AuthButton>
+      <GoogleButton next={next} />
     </form>
   );
 }

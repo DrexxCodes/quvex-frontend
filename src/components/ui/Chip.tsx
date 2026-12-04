@@ -15,7 +15,7 @@ export function Chip({ selected = false, className, type = 'button', ...props }:
         'tap inline-flex shrink-0 items-center justify-center rounded-full border px-4 text-sm font-medium transition-colors',
         selected
           ? 'border-transparent bg-primary text-primary-foreground'
-          : 'border-border bg-card text-foreground hover:bg-muted',
+          : 'border-transparent bg-muted text-foreground hover:bg-border',
         className,
       )}
       {...props}

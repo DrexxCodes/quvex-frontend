@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { AuthShell, SignupForm } from '@/features/auth/components';
+import { AuthShell, SignupForm, Underlined } from '@/features/auth/components';
 
 export const metadata = { title: 'Create account' };
 
 export default function SignupPage() {
   return (
     <AuthShell
-      title="Shop smart. Sell with trust."
+      title={<>Shop smart. Sell with <Underlined>trust.</Underlined></>}
       subtitle="Create your free account. You can open a store any time from your account page."
       footer={
         <>

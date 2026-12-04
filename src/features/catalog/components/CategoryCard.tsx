@@ -9,9 +9,9 @@ export function CategoryCard({ category, priority = false }: { category: Categor
   return (
     <Link
       href={`/categories/${category.slug}`}
-      className="group flex items-center gap-3 rounded-card border border-border bg-card p-3 shadow-card transition-colors hover:border-primary/40 hover:bg-primary-soft/40 sm:p-4"
+      className="group flex items-center gap-3 rounded-panel border border-border/60 bg-card p-3 shadow-card transition-colors hover:bg-primary-soft/60 sm:p-4"
     >
-      <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-primary-soft text-primary-soft-foreground">
+      <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-[1.1rem] bg-primary-soft text-primary-soft-foreground">
         {category.imageUrl ? (
           <Image src={category.imageUrl} alt="" fill sizes="56px" priority={priority} className="object-cover" />
         ) : (

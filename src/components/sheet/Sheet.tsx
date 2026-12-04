@@ -152,7 +152,7 @@ export function Sheet({
         tabIndex={-1}
         className={cn(
           'relative flex max-h-[92dvh] w-full translate-y-full flex-col rounded-t-sheet border border-b-0 border-border',
-          'bg-background/92 shadow-sheet backdrop-blur-xl outline-none',
+          'bg-card/95 shadow-sheet backdrop-blur-xl outline-none',
           'transition-transform duration-300 ease-sheet group-data-[state=open]:translate-y-0',
           SIZES[size],
           className,

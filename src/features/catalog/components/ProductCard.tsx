@@ -11,9 +11,9 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   const { seller } = product;
   const onSale = product.compareAtPriceKobo !== null && product.compareAtPriceKobo > product.priceKobo;
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border bg-card shadow-card">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border/60 bg-card p-2 shadow-card">
       <Link href={`/product/${product.id}`} className="flex flex-1 flex-col focus-visible:outline-offset-[-2px]">
-        <span className="relative block aspect-square overflow-hidden bg-muted">
+        <span className="relative block aspect-square overflow-hidden rounded-[1.1rem] bg-primary-soft">
           {product.coverUrl ? (
             <Image
               src={product.coverUrl}
@@ -33,7 +33,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
             {product.condition !== 'new' ? <Badge tone="info" className="capitalize">{product.condition}</Badge> : null}
           </span>
         </span>
-        <span className="flex flex-1 flex-col gap-1 p-3">
+        <span className="flex flex-1 flex-col gap-1 px-2 pb-2 pt-3">
           <h3 className="line-clamp-2 text-sm font-medium leading-snug">{product.title}</h3>
           <span className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
             <span className="text-base font-semibold tracking-tight">{formatNaira(product.priceKobo)}</span>
@@ -41,7 +41,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           </span>
         </span>
       </Link>
-      <Link href={`/seller/@${seller.username}`} className="tap flex items-center gap-2 border-t border-border px-3 text-xs text-muted-foreground hover:text-foreground">
+      <Link href={`/seller/@${seller.username}`} className="tap flex items-center gap-2 mt-1 rounded-full bg-soft px-2 text-xs text-muted-foreground hover:text-foreground">
         <Avatar seed={seller.username} kind="seller" src={seller.logoUrl} size={20} />
         <span className="truncate">{seller.storeName}</span>
       </Link>

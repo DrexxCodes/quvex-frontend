@@ -16,21 +16,42 @@ export const BOTTOM_NAV: NavItem[] = [
   { label: 'Account', href: '/account', icon: User },
 ];
 
-export const SELLER_NAV: NavItem[] = [
-  { label: 'Overview', href: '/dashboard', icon: Gauge },
-  { label: 'Products', href: '/dashboard/products', icon: Package },
-  { label: 'Inventory', href: '/dashboard/inventory', icon: Boxes },
-  { label: 'Orders', href: '/dashboard/orders', icon: ShoppingBag },
-  { label: 'Wallet', href: '/dashboard/wallet', icon: Wallet },
-  { label: 'Settings', href: '/dashboard/settings', icon: Settings },
+export interface NavSection {
+  heading: string;
+  items: NavItem[];
+}
+
+/** Sidebar groups, headed like the inspo ("GENERAL", "HELP & SETTINGS"). */
+export const SELLER_SECTIONS: NavSection[] = [
+  {
+    heading: 'General',
+    items: [
+      { label: 'Overview', href: '/dashboard', icon: Gauge },
+      { label: 'Products', href: '/dashboard/products', icon: Package },
+      { label: 'Inventory', href: '/dashboard/inventory', icon: Boxes },
+      { label: 'Orders', href: '/dashboard/orders', icon: ShoppingBag },
+      { label: 'Wallet', href: '/dashboard/wallet', icon: Wallet },
+    ],
+  },
+  { heading: 'Help & settings', items: [{ label: 'Settings', href: '/dashboard/settings', icon: Settings }] },
 ];
 
-export const ADMIN_NAV: NavItem[] = [
-  { label: 'Overview', href: '/admin', icon: Gauge },
-  { label: 'Businesses', href: '/admin/businesses', icon: Store },
-  { label: 'Catalogue', href: '/admin/catalogue', icon: LayoutGrid },
-  { label: 'Money', href: '/admin/money', icon: Wallet },
-  { label: 'Payout controls', href: '/admin/payout-controls', icon: CalendarDays },
-  { label: 'Verification', href: '/admin/verification', icon: ShieldCheck },
-  { label: 'Settings', href: '/admin/settings', icon: Wrench },
+export const ADMIN_SECTIONS: NavSection[] = [
+  {
+    heading: 'General',
+    items: [
+      { label: 'Overview', href: '/admin', icon: Gauge },
+      { label: 'Businesses', href: '/admin/businesses', icon: Store },
+      { label: 'Catalogue', href: '/admin/catalogue', icon: LayoutGrid },
+      { label: 'Money', href: '/admin/money', icon: Wallet },
+      { label: 'Payout controls', href: '/admin/payout-controls', icon: CalendarDays },
+    ],
+  },
+  {
+    heading: 'Help & settings',
+    items: [
+      { label: 'Verification', href: '/admin/verification', icon: ShieldCheck },
+      { label: 'Settings', href: '/admin/settings', icon: Wrench },
+    ],
+  },
 ];

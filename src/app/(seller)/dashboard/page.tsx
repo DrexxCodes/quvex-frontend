@@ -1,6 +1,8 @@
-import { ComingSoon } from '@/components/layout/ComingSoon';
+import { SellerOverview } from '@/features/product';
+import { getSessionContext } from '@/features/auth/server';
 
 export const metadata = { title: 'Seller dashboard' };
-export default function Page() {
-  return <ComingSoon title="Seller dashboard" stage={7} />;
+export default async function Page() {
+  const ctx = await getSessionContext();
+  return <SellerOverview storeName={ctx?.business?.storeName ?? 'Your store'} />;
 }

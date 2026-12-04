@@ -4,6 +4,7 @@ import { cn } from '@/lib/cn';
 
 const variants = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary-hover shadow-card',
+  soft: 'bg-primary-soft text-primary-soft-foreground hover:brightness-95',
   secondary: 'bg-muted text-foreground hover:bg-border',
   outline: 'border border-border bg-background text-foreground hover:bg-muted',
   ghost: 'text-foreground hover:bg-muted',

@@ -22,10 +22,11 @@ export function BottomNav() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'tap flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition-colors',
-                  active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+                  'tap relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition-colors',
+                  active ? 'font-semibold text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
+                <span aria-hidden="true" className={cn('absolute top-1.5 size-1 rounded-full bg-primary transition-opacity', active ? 'opacity-100' : 'opacity-0')} />
                 <Icon className="size-5" aria-hidden="true" />
                 {label}
               </Link>

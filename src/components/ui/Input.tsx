@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 
 const base =
   'w-full rounded-2xl border border-transparent bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/80 transition-colors ' +
-  'focus:border-ring focus:bg-background focus:outline-none focus:ring-2 focus:ring-ring/30 disabled:opacity-60 aria-[invalid=true]:border-danger';
+  'focus:border-ring focus:bg-card focus:outline-none focus:ring-2 focus:ring-ring/30 disabled:opacity-60 aria-[invalid=true]:border-danger';
 
 export interface FieldProps {
   label: string;

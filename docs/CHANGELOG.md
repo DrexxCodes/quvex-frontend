@@ -1,5 +1,25 @@
 # Changelog
 
+## Stage 3: Seller products (3 Dec 2026)
+
+- Restyled Stages 0 to 2 to the inspo set: mint canvas with white rounded cards, soft shadows, pill chips and buttons, a new `soft` button variant and `--soft` token.
+  Seller and admin shell now has a store card, "General" and "Help & settings" sections, a greeting header with the user pill, and a status card. Product and category cards follow the Trendora look.
+  Home has the pill search and category pills. Login and signup got the underlined headline accent and an optional Google button (`NEXT_PUBLIC_ENABLE_GOOGLE_AUTH=true`, hidden by default).
+  The full-image auth screens from the PRD were kept on purpose instead of the split card in the inspo.
+- Seller `/dashboard` overview (greeting hero, count tiles from the product list; sales charts wait for Stage 7).
+- `/dashboard/products`: table from 768px up, cards below. Status tabs with counts, search, low stock filter, cursor infinite scroll, row action sheet
+  (edit, publish or resume, pause, mark sold out, duplicate, archive or restore, delete draft) with confirmation sheets.
+- `/dashboard/products/new` and `/[id]/edit` in the SalesSync layout: General information (rich text description, condition, tags, SKU, delivery note),
+  Variations (groups, required switch, options with added price, quantity or SKU suffix, Size presets, live price range), Pricing and stock (price, compare-at, track quantity, low stock alert),
+  photo card (compressed to WebP in the browser, uploaded to `product-media/<user id>/`, cover, reorder, remove, 8 photos and one video up to 25 MB and 60 s), category and sub category, publish checklist.
+  Save draft and Publish in the header, glass action bar on phones, unsaved changes warning. Publish is disabled with the reason while the store is pending or publishing is blocked.
+- Buyer preview sheet: gallery, option chips, quantity stepper and live price using the same pricing rule as the server.
+- `features/product`: types, api, `pricing.ts` and `readiness.ts` (mirror the backend), `form.ts` (form to API body), safe Markdown subset (`richtext.ts`, rendered as React elements, never HTML).
+- `lib/format`: `nairaToKobo`, `isMoney`, `koboToNairaText` (no floating point).
+- Tests: 96 (was 57): pricing parity (5,000 + XL 1,000 = 6,000), naira parsing, readiness and form mapping, rich text.
+- Not run in a browser against a real Supabase project yet: uploads and the full publish flow need the migrations 009 to 013 and an approved store (`pnpm business-status`).
+- Not in this stage: public product page (Stage 5 and 7), stock history screen (Stage 7), fee preview (Stage 4 and 6).
+
 ## Stage 2: Catalogue (2 Dec 2026)
 
 - Public: `/categories` (all categories with live stored counts), `/categories/[slug]` (first 20 products rendered on the server, then infinite scroll with a cursor),

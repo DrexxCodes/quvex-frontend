@@ -12,6 +12,7 @@ import { fieldErrors, loginSchema } from '../schemas';
 import type { Role } from '../types';
 import { AuthButton, AuthNotice } from './AuthButton';
 import { AuthField } from './AuthField';
+import { GoogleButton } from './GoogleButton';
 
 export function LoginForm() {
   const router = useRouter();
@@ -69,6 +70,7 @@ export function LoginForm() {
         </Link>
       </div>
       <AuthButton loading={busy}>Sign in</AuthButton>
+      <GoogleButton next={safeNext(next, '/')} />
     </form>
   );
 }
