@@ -104,4 +104,17 @@ describe('proxy: admins', () => {
     expect(location(await run('/dashboard'))).toBe('/admin');
     expect(location(await run('/signup'))).toBe('/admin');
   });
+
+  describe('store addresses', () => {
+    it('sends /seller/name to /seller/@name for anyone', async () => {
+      as(null);
+      const res = await run('/seller/Ada_Store?sort=popular');
+      expect(res.status).toBe(308);
+      expect(location(res)).toBe('/seller/@ada_store?sort=popular');
+    });
+    it('leaves the canonical address alone', async () => {
+      as(null);
+      expect(location(await run('/seller/@ada_store'))).toBeNull();
+    });
+  });
 });

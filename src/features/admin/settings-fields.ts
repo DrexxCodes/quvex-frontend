@@ -1,7 +1,7 @@
 import { koboToNairaText, nairaToKobo } from '@/lib/format';
 import type { PlatformSettings } from '@/features/settings';
 
-type Numeric = 'feePercentBps' | 'feeFlatKobo' | 'holdPeriodDays' | 'minWithdrawalKobo' | 'pinLockoutMinutes' | 'reservationMinutes' | 'lodgeAutoReleaseDays' | 'listingExpiryDays';
+type Numeric = 'feePercentBps' | 'feeFlatKobo' | 'holdPeriodDays' | 'minWithdrawalKobo' | 'pinLockoutMinutes' | 'reservationMinutes' | 'lodgeAutoReleaseDays' | 'listingExpiryDays' | 'refundWindowDays' | 'refundSellerResponseDays' | 'kycPurgeDays' | 'roommateExpiryDays';
 
 export interface NumberField {
   key: Numeric;
@@ -22,6 +22,10 @@ export const NUMBER_FIELDS: NumberField[] = [
   { key: 'reservationMinutes', label: 'Stock reservation', hint: 'Minutes stock is held while a buyer pays.', unit: 'minutes', min: 1, max: 120 },
   { key: 'lodgeAutoReleaseDays', label: 'Lodge auto release', hint: 'Days before an unconfirmed lodge booking is released.', unit: 'days', min: 1, max: 60 },
   { key: 'listingExpiryDays', label: 'Listing expiry', hint: 'Days before a listing needs renewing.', unit: 'days', min: 1, max: 365 },
+  { key: 'refundWindowDays', label: 'Refund window', hint: 'Days after delivery a buyer can ask for a refund.', unit: 'days', min: 1, max: 60 },
+  { key: 'refundSellerResponseDays', label: 'Seller response time', hint: 'Days a seller has to answer a refund before the buyer can escalate.', unit: 'days', min: 1, max: 30 },
+  { key: 'kycPurgeDays', label: 'ID photo retention', hint: 'Days after a decision before ID photos are deleted automatically.', unit: 'days', min: 1, max: 365 },
+  { key: 'roommateExpiryDays', label: 'Roommate post expiry', hint: 'Days before a roommate post needs renewing (14 or 21 is typical).', unit: 'days', min: 7, max: 60 },
 ];
 
 export const UNIT_SUFFIX = { percent: '%', naira: '₦', days: 'days', minutes: 'min' } as const;

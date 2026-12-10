@@ -1,6 +1,6 @@
-import { ComingSoon } from '@/components/layout/ComingSoon';
+import { CartScreen } from '@/features/cart';
 
 export const metadata = { title: 'Cart' };
 export default function Page() {
-  return <ComingSoon title="Cart" stage={5} />;
+  return <CartScreen />;
 }

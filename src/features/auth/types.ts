@@ -18,6 +18,8 @@ export interface Business {
   kind: BusinessKind;
   status: BusinessStatus;
   statusReason: string | null;
+  /** When a timed suspension ends by itself, or null. */
+  suspendedUntil: string | null;
   blockPublishing: boolean;
   logoUrl: string | null;
   bannerUrl: string | null;

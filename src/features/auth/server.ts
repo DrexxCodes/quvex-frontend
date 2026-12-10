@@ -7,7 +7,7 @@ import type { Business, BusinessKind, BusinessStatus, Profile, Role } from './ty
 export interface SessionContext {
   userId: string;
   user: Pick<Profile, 'email' | 'fullName' | 'phone' | 'role'>;
-  business: Pick<Business, 'storeName' | 'username' | 'status' | 'statusReason' | 'logoUrl' | 'kind' | 'blockPublishing'> | null;
+  business: Pick<Business, 'storeName' | 'username' | 'status' | 'statusReason' | 'suspendedUntil' | 'logoUrl' | 'kind' | 'blockPublishing'> | null;
 }
 
 /**
@@ -24,7 +24,7 @@ export const getSessionContext = cache(async (): Promise<SessionContext | null> 
 
     const [{ data: profile }, { data: business }] = await Promise.all([
       supabase.from('profiles').select('email, full_name, phone, role').eq('id', userId).maybeSingle(),
-      supabase.from('businesses').select('store_name, username, status, status_reason, logo_url, kind, block_publishing').eq('owner_id', userId).maybeSingle(),
+      supabase.from('businesses').select('store_name, username, status, status_reason, suspended_until, logo_url, kind, block_publishing').eq('owner_id', userId).maybeSingle(),
     ]);
     if (!profile) return null;
 
@@ -37,6 +37,7 @@ export const getSessionContext = cache(async (): Promise<SessionContext | null> 
             username: business.username as string,
             status: business.status as BusinessStatus,
             statusReason: business.status_reason as string | null,
+            suspendedUntil: business.suspended_until as string | null,
             logoUrl: business.logo_url as string | null,
             kind: business.kind as BusinessKind,
             blockPublishing: business.block_publishing as boolean,

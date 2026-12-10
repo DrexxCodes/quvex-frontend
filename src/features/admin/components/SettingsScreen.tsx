@@ -105,7 +105,9 @@ export function SettingsScreen() {
           <Card className="space-y-5">
             <CardHead icon={ClipboardCheck} title="Approvals" body="Hold new listings until an admin reviews them." />
             <ToggleRow title="Review products before they go live" body="Publishing sends a product to the Approvals queue instead of making it live." checked={view.approvalRequiredProducts} onChange={(v) => void apply({ approvalRequiredProducts: v }, v ? 'Products now need approval.' : 'Products now go live straight away.')} />
-            <ToggleRow title="Review lodges before they go live" body="Applies when lodge listings arrive in Stage 8." checked={view.approvalRequiredLodges} onChange={(v) => void apply({ approvalRequiredLodges: v }, v ? 'Lodges will need approval.' : 'Lodges will go live straight away.')} />
+            <ToggleRow title="Review lodges before they go live" body="New lodge listings wait for an admin before students can see them." checked={view.approvalRequiredLodges} onChange={(v) => void apply({ approvalRequiredLodges: v }, v ? 'Lodges will need approval.' : 'Lodges will go live straight away.')} />
+            <ToggleRow title="Review roommate posts before they go live" body="New roommate posts wait for an admin to check the apartment is paid." checked={view.approvalRequiredRoommates} onChange={(v) => void apply({ approvalRequiredRoommates: v }, v ? 'Roommate posts will need approval.' : 'Roommate posts will go live straight away.')} />
+            <ToggleRow title="Require ID verification for new stores" body="New stores wait for an admin to approve their ID before they can publish. Turn off to let stores publish at once." checked={view.kycRequiredSellers} onChange={(v) => void apply({ kycRequiredSellers: v }, v ? 'New stores now need ID verification.' : 'New stores can publish at once.')} />
           </Card>
 
           <Card className="space-y-5">

@@ -25,7 +25,7 @@
   (`bg-brand`, `text-brand`) is for accents, icons and large display text.
 - Status is never colour alone: pair `Badge` with a label or icon.
 - Touch targets are at least 44px (`tap` utility). Breakpoints are Tailwind defaults: 640, 768, 1024, 1280.
-- Never use the browser date input. The custom `DatePicker` ships with the sales calendar (Stage 6).
+- Never use the browser date input. Use the custom `DatePicker` in `components/ui` (Stage 6).
 
 ## Sheet
 

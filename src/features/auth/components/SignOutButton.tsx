@@ -6,6 +6,19 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useSupabase } from '../hooks/use-session';
 
+/** Stops push on this device for this account (a shared phone must not keep receiving someone else's alerts). Never blocks sign-out. */
+async function forgetDevice(supabase: ReturnType<typeof useSupabase>) {
+  try {
+    if (!supabase || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const { notificationsApi, disablePush } = await import('@/features/notifications');
+    const { data } = await supabase.auth.getSession();
+    const token = await disablePush();
+    if (token && data.session) await notificationsApi.removeDevice(data.session.access_token, token);
+  } catch {
+    /* sign out anyway */
+  }
+}
+
 export function SignOutButton({ variant = 'outline', iconOnly = false }: { variant?: 'outline' | 'ghost'; iconOnly?: boolean }) {
   const router = useRouter();
   const supabase = useSupabase();
@@ -13,6 +26,7 @@ export function SignOutButton({ variant = 'outline', iconOnly = false }: { varia
 
   async function signOut() {
     setBusy(true);
+    await forgetDevice(supabase);
     await supabase?.auth.signOut();
     router.replace('/');
     router.refresh();

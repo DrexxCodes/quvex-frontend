@@ -1,3 +1,3 @@
 # wallet
 
-Planned for Stage 6. Each feature owns its own folders: `components/`, `hooks/`, `types.ts`, `constants.ts`, `api.ts` (data layer). Import across features only through the feature's `index.ts`.
+Seller wallet: sales calendar, day sheet, withdraw flow (bank, PIN), PIN setup and reset, fee mode. Admin: Money and Payout controls. Import across features only through `index.ts`.

@@ -1,4 +1,4 @@
-import { ArrowRight, Store } from 'lucide-react';
+import { ArrowRight, BadgeCheck, BedDouble, PackageOpen, Store, Users } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Avatar } from '@/components/avatars';
@@ -38,6 +38,25 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <h2 className="mb-4 text-lg font-semibold tracking-tight">Your details</h2>
         <ProfileForm fullName={user.fullName} phone={user.phone} />
       </Card>
+
+      <Link href="/orders" className="tap flex items-center justify-between rounded-card border border-border bg-card p-5 font-medium">
+        <span className="flex items-center gap-3"><PackageOpen className="size-5 text-muted-foreground" aria-hidden="true" />My orders</span>
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
+
+      <Link href="/account/lodges" className="tap flex items-center justify-between rounded-card border border-border bg-card p-5 font-medium">
+        <span className="flex items-center gap-3"><BedDouble className="size-5 text-muted-foreground" aria-hidden="true" />My lodge bookings</span>
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
+
+      <Link href="/account/verify" className="tap flex items-center justify-between rounded-card border border-border bg-card p-5 font-medium">
+        <span className="flex items-center gap-3"><BadgeCheck className="size-5 text-muted-foreground" aria-hidden="true" />Get verified</span>
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
+      <Link href="/account/roommates" className="tap flex items-center justify-between rounded-card border border-border bg-card p-5 font-medium">
+        <span className="flex items-center gap-3"><Users className="size-5 text-muted-foreground" aria-hidden="true" />My roommate posts</span>
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
 
       {user.role === 'admin' ? (
         <Link href="/admin" className="tap flex items-center justify-between rounded-card border border-border bg-card p-5 font-medium">

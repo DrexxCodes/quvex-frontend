@@ -19,4 +19,14 @@ export interface PlatformSettings extends PublicSettings {
   reservationMinutes: number;
   lodgeAutoReleaseDays: number;
   listingExpiryDays: number;
+  /** Days after delivery (else payment) a buyer can ask for a refund. */
+  refundWindowDays: number;
+  /** Days a seller has to answer a refund request before the buyer can escalate it. */
+  refundSellerResponseDays: number;
+  /** New stores wait for ID approval before they can publish. */
+  kycRequiredSellers: boolean;
+  /** ID photos are deleted this many days after the decision. */
+  kycPurgeDays: number;
+  roommateExpiryDays: number;
+  approvalRequiredRoommates: boolean;
 }

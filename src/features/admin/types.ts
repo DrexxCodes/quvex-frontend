@@ -34,6 +34,17 @@ export interface KeysInput {
 
 export interface AdminSummary {
   pendingProducts: number;
+  /** Refunds waiting for an admin (escalated, or failed to start). */
+  escalatedRefunds: number;
+  /** Lodges waiting for review, disputes waiting for a decision, bookings with money held in escrow. */
+  pendingLodges: number;
+  openDisputes: number;
+  heldEscrows: number;
+  pendingVerifications: number;
+  pendingRoommates: number;
+  /** Reports waiting for an admin, and stores currently suspended or banned. */
+  openReports: number;
+  suspendedBusinesses: number;
   paystack: { configured: boolean; mode: PaystackMode | null };
   settings: PlatformSettings;
 }

@@ -1,6 +1,7 @@
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
 import type { Metadata, Viewport } from 'next';
+import { CartProvider, CartSheet } from '@/features/cart';
 import { ThemeScript } from '@/components/layout/ThemeScript';
 import { env } from '@/lib/env';
 import './globals.css';
@@ -29,7 +30,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <ThemeScript />
       </head>
-      <body className="min-h-dvh antialiased">{children}</body>
+      <body className="min-h-dvh antialiased">
+        <CartProvider>
+          {children}
+          <CartSheet />
+        </CartProvider>
+      </body>
     </html>
   );
 }

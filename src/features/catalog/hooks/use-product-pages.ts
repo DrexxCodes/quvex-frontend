@@ -4,6 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { catalogApi } from '../api';
 import type { ProductCardData, ProductPage } from '../types';
 
+/** Loads one page for a query string. Defaults to the site wide catalogue; a storefront passes its own. */
+export type PageFetcher = (query: string) => Promise<ProductPage>;
+
 export type PagesStatus = 'idle' | 'loading' | 'error';
 
 /**
@@ -11,7 +14,7 @@ export type PagesStatus = 'idle' | 'loading' | 'error';
  * later page is fetched from the browser. `baseQuery` is the API query without a cursor. Remount (change the
  * React key) when it changes, so state never leaks between searches.
  */
-export function useProductPages(baseQuery: string, initial: ProductPage | null) {
+export function useProductPages(baseQuery: string, initial: ProductPage | null, fetcher: PageFetcher = catalogApi.products) {
   const [items, setItems] = useState<ProductCardData[]>(initial?.items ?? []);
   const [cursor, setCursor] = useState<string | null>(initial?.nextCursor ?? null);
   const [loaded, setLoaded] = useState(Boolean(initial));
@@ -32,29 +35,27 @@ export function useProductPages(baseQuery: string, initial: ProductPage | null) 
   useEffect(() => {
     if (initial) return;
     let active = true;
-    catalogApi
-      .products(baseQuery)
+    fetcher(baseQuery)
       .then((page) => active && apply(page))
       .catch(() => active && setStatus('error'));
     return () => {
       active = false;
     };
-  }, [initial, baseQuery, apply]);
+  }, [initial, baseQuery, apply, fetcher]);
 
   const fetchPage = useCallback(
     (after: string | null) => {
       if (busy.current) return;
       busy.current = true;
       setStatus('loading');
-      catalogApi
-        .products(after ? `${baseQuery}&cursor=${encodeURIComponent(after)}` : baseQuery)
+      fetcher(after ? `${baseQuery}&cursor=${encodeURIComponent(after)}` : baseQuery)
         .then(apply)
         .catch(() => setStatus('error'))
         .finally(() => {
           busy.current = false;
         });
     },
-    [apply, baseQuery],
+    [apply, baseQuery, fetcher],
   );
 
   const hasMore = !loaded || cursor !== null;

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { GUEST_ONLY_PATHS, HOME_FOR_ROLE, PROTECTED_PREFIXES } from '@/features/auth/constants';
 import type { BusinessStatus, Role } from '@/features/auth/types';
+import { needsStoreRedirect } from '@/features/seller/lib/username';
 import { readSession } from '@/lib/supabase/proxy';
 
 /**
@@ -12,6 +13,13 @@ const matches = (path: string, prefix: string) => path === prefix || path.starts
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  // /seller/name has one canonical address, /seller/@name. Must run before the public early return below.
+  const store = needsStoreRedirect(pathname);
+  if (store) {
+    const url = request.nextUrl.clone();
+    url.pathname = store;
+    return NextResponse.redirect(url, 308);
+  }
   const needsAuth = PROTECTED_PREFIXES.some((p) => matches(pathname, p));
   const guestOnly = GUEST_ONLY_PATHS.some((p) => matches(pathname, p));
 

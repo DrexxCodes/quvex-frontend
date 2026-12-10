@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import { CartButton } from '@/features/cart';
 import { HeaderAuth } from '@/features/auth';
+import { NotificationBell } from '@/features/notifications';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -23,6 +25,8 @@ export function TopBar() {
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
+          <CartButton />
+          <NotificationBell />
           <HeaderAuth />
         </div>
       </div>

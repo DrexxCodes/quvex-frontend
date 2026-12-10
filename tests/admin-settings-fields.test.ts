@@ -7,6 +7,8 @@ const settings: PlatformSettings = {
   approvalRequiredProducts: false, approvalRequiredLodges: false, uploadPaymentEnabled: false, uploadPaymentAmountKobo: 50_000,
   feePercentBps: 750, feeFlatKobo: 15_050, holdPeriodDays: 3, minWithdrawalKobo: 100_000, payoutFeePayer: 'seller', payoutApproval: 'manual',
   pinLockoutMinutes: 60, reservationMinutes: 15, lodgeAutoReleaseDays: 7, listingExpiryDays: 30,
+  refundWindowDays: 7, refundSellerResponseDays: 3,
+  kycRequiredSellers: true, kycPurgeDays: 30, roommateExpiryDays: 14, approvalRequiredRoommates: false,
 };
 
 describe('settings fields', () => {

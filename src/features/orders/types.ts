@@ -1,0 +1,102 @@
+import type { BadgeKind } from '@/components/ui/VerifiedBadge';
+
+export type OrderStatus = 'pending_payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'completed' | 'cancelled' | 'refunded' | 'disputed';
+export type SellerAction = 'process' | 'ship' | 'deliver';
+export type RefundStatus = 'requested' | 'rejected' | 'escalated' | 'processing' | 'refunded' | 'failed' | 'withdrawn';
+
+export interface OrderSummary {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  storeName: string;
+  storeBadge: BadgeKind | null;
+  totalKobo: number;
+  refundedKobo: number;
+  itemCount: number;
+  firstItem: string | null;
+  firstCover: string | null;
+  openRefunds: number;
+  createdAt: string;
+  /** Seller lists only. */
+  buyerEmail?: string;
+  contactName?: string;
+}
+
+export interface OrderItem {
+  id: string;
+  productId: string | null;
+  title: string;
+  coverUrl: string | null;
+  sku: string | null;
+  quantity: number;
+  unitPriceKobo: number;
+  lineTotalKobo: number;
+  selections: Array<{ groupId: string; group: string; valueId: string; label: string; adjustmentKobo: number }>;
+  refundedQuantity: number;
+}
+
+export interface Refund {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  source: 'buyer' | 'admin' | 'system';
+  status: RefundStatus;
+  reason: string;
+  photos: string[];
+  items: Array<{ orderItemId: string; quantity: number; title: string }>;
+  amountKobo: number;
+  restock: boolean;
+  decidedRole: 'seller' | 'admin' | 'system' | null;
+  decisionNote: string | null;
+  decidedAt: string | null;
+  escalatedAt: string | null;
+  escalationNote: string | null;
+  failureReason: string | null;
+  createdAt: string;
+  refundedAt: string | null;
+  can: { sellerDecide: boolean; escalate: boolean };
+}
+
+export interface AdminRefund extends Refund {
+  storeName: string;
+  buyerEmail: string;
+}
+
+export interface OrderDetail {
+  id: string;
+  orderNumber: string;
+  checkoutId: string;
+  status: OrderStatus;
+  storeName: string;
+  storeBadge: BadgeKind | null;
+  subtotalKobo: number;
+  serviceFeeKobo: number;
+  totalKobo: number;
+  refundedKobo: number;
+  trackingNote: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+  completedAt: string | null;
+  contact: { name: string; email: string; phone: string };
+  delivery: { address: string; city: string; state: string; landmark: string | null; note: string | null };
+  items: OrderItem[];
+  events: Array<{ id: string; kind: string; message: string; actorRole: string | null; createdAt: string }>;
+  refunds: Refund[];
+  sellerNetKobo?: number;
+  can: { confirmReceived: boolean; requestRefund: boolean; refundWindowEndsAt: string | null; sellerAction: SellerAction | null };
+}
+
+export interface Page<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+/** How a buyer proves an order is theirs when they have no account: the signed link token. */
+export interface Access {
+  /** Supabase access token of a signed-in buyer. */
+  token?: string | null;
+  /** The order link token (guests, or anyone opening the emailed link). */
+  orderToken?: string | null;
+}

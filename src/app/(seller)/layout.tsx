@@ -11,7 +11,7 @@ export default async function SellerLayout({ children }: { children: React.React
       navKey="seller"
       user={{ name: ctx?.user.fullName ?? business?.storeName ?? 'Seller', email: ctx?.user.email ?? '' }}
       store={business ? { name: business.storeName, username: business.username, logoUrl: business.logoUrl, status: business.status } : null}
-      banner={<BusinessBanner business={business} />}
+      banner={<BusinessBanner userId={ctx?.userId ?? null} business={business} />}
     >
       {children}
     </DashboardShell>

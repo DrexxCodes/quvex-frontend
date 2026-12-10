@@ -29,7 +29,7 @@ function videoSeconds(file: File): Promise<number> {
 }
 
 /** SalesSync "Upload Img" card: a big cover, small tiles, a dashed add tile. Images are compressed to WebP in the browser, then uploaded straight to the seller's own folder. */
-export function MediaUploader({ userId, media, onChange, disabled }: { userId: string | null; media: Item[]; onChange: (m: Item[]) => void; disabled?: boolean }) {
+export function MediaUploader({ userId, media, onChange, disabled, maxVideoSeconds = LIMITS.videoSeconds, maxImages = LIMITS.images, allowVideo = true }: { userId: string | null; media: Item[]; onChange: (m: Item[]) => void; disabled?: boolean; maxVideoSeconds?: number; maxImages?: number; allowVideo?: boolean }) {
   const supabase = useSupabase();
   const imageInput = useRef<HTMLInputElement>(null);
   const videoInput = useRef<HTMLInputElement>(null);
@@ -52,8 +52,8 @@ export function MediaUploader({ userId, media, onChange, disabled }: { userId: s
     const list = Array.from(files ?? []);
     if (imageInput.current) imageInput.current.value = '';
     if (!list.length) return;
-    const room = LIMITS.images - images.length;
-    if (room <= 0) return setError(`You can add up to ${LIMITS.images} photos.`);
+    const room = maxImages - images.length;
+    if (room <= 0) return setError(`You can add up to ${maxImages} photos.`);
     setError(null);
     const picked = list.slice(0, room);
     if (list.length > room) setError(`Only ${room} more photo${room === 1 ? '' : 's'} fit, the rest were skipped.`);
@@ -80,7 +80,7 @@ export function MediaUploader({ userId, media, onChange, disabled }: { userId: s
     setError(null);
     if (!['video/mp4', 'video/webm'].includes(file.type)) return setError('Use an MP4 or WebM video.');
     if (file.size > LIMITS.videoBytes) return setError('The video must be under 25 MB.');
-    if ((await videoSeconds(file)) > LIMITS.videoSeconds) return setError('Keep the video under 60 seconds.');
+    if ((await videoSeconds(file)) > maxVideoSeconds) return setError(`Keep the video under ${maxVideoSeconds} seconds.`);
     setBusy((n) => n + 1);
     try {
       const url = await upload(file, file.type === 'video/webm' ? 'webm' : 'mp4');
@@ -157,7 +157,7 @@ export function MediaUploader({ userId, media, onChange, disabled }: { userId: s
         {Array.from({ length: busy }).map((_, i) => (
           <li key={`busy${i}`} className="aspect-square animate-pulse rounded-xl bg-muted" aria-hidden="true" />
         ))}
-        {images.length < LIMITS.images ? (
+        {images.length < maxImages ? (
           <li>
             <button
               type="button"
@@ -172,7 +172,7 @@ export function MediaUploader({ userId, media, onChange, disabled }: { userId: s
         ) : null}
       </ul>
 
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-muted px-3 py-2 text-sm">
+      {allowVideo ? <div className="flex items-center justify-between gap-3 rounded-xl bg-muted px-3 py-2 text-sm">
         {video ? (
           <>
             <span className="inline-flex items-center gap-2">
@@ -187,17 +187,17 @@ export function MediaUploader({ userId, media, onChange, disabled }: { userId: s
         ) : (
           <>
             <span className="inline-flex items-center gap-2 text-muted-foreground">
-              <Film className="size-4" aria-hidden="true" /> Optional video, up to 60 s
+              <Film className="size-4" aria-hidden="true" /> Optional video, up to {maxVideoSeconds} s
             </span>
             <button type="button" disabled={!canUpload} onClick={() => videoInput.current?.click()} className="tap font-medium text-primary disabled:opacity-50">
               Add
             </button>
           </>
         )}
-      </div>
+      </div> : null}
 
       <p className="text-xs text-muted-foreground">
-        {images.length} of {LIMITS.images} photos. Photos are shrunk automatically before upload.
+        {images.length} of {maxImages} photos. Photos are shrunk automatically before upload.
       </p>
       {error ? (
         <p role="alert" className="text-sm text-danger">
