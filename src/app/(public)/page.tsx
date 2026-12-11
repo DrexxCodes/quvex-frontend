@@ -1,20 +1,13 @@
-import { ArrowRight, BadgeCheck, Layers, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import Link from 'next/link';
-import { Card } from '@/components/ui/Card';
-import { CategoryGrid } from '@/features/catalog';
-import { loadCategories } from '@/features/catalog/server';
+import { CategoryRow, ProductGrid } from '@/features/catalog';
+import { loadCategories, loadRecentProducts } from '@/features/catalog/server';
 import { isProd } from '@/lib/env';
 
 export const revalidate = 30;
 
-const pillars = [
-  { icon: Layers, title: 'One cart, many sellers', body: 'Shop across stores and pay once. Every seller is settled separately.' },
-  { icon: ShieldCheck, title: 'Escrow for lodges', body: 'Funds are held until you confirm you got value.' },
-  { icon: BadgeCheck, title: 'Verified sellers', body: 'ID and selfie checked before a seller can publish.' },
-];
-
 export default async function HomePage() {
-  const categories = await loadCategories();
+  const [categories, recent] = await Promise.all([loadCategories(), loadRecentProducts()]);
   return (
     <div className="space-y-10">
       <section aria-label="Search" className="space-y-4">
@@ -30,7 +23,7 @@ export default async function HomePage() {
         </form>
         {categories?.length ? (
           <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="group" aria-label="Popular categories">
-            <div className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+            <div className="flex w-max gap-2">
               {categories.slice(0, 8).map((c) => (
                 <Link key={c.id} href={`/categories/${c.slug}`} className="tap inline-flex shrink-0 items-center rounded-full bg-muted px-4 text-sm font-medium transition-colors hover:bg-primary-soft">
                   {c.name}
@@ -65,21 +58,19 @@ export default async function HomePage() {
             <h2 id="shop-by-category" className="text-xl font-semibold tracking-tight">Shop by category</h2>
             <Link href="/categories" className="text-sm font-medium text-primary hover:underline">See all</Link>
           </div>
-          <CategoryGrid categories={categories} limit={8} />
+          <CategoryRow categories={categories} limit={12} />
         </section>
       ) : null}
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {pillars.map(({ icon: Icon, title, body }) => (
-          <Card key={title}>
-            <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground">
-              <Icon className="size-5" aria-hidden="true" />
-            </span>
-            <h2 className="mt-4 text-lg font-semibold tracking-tight">{title}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-          </Card>
-        ))}
-      </section>
+      {recent?.length ? (
+        <section aria-labelledby="recently-added" className="space-y-4">
+          <div className="flex items-end justify-between gap-3">
+            <h2 id="recently-added" className="text-xl font-semibold tracking-tight">Recently added</h2>
+            <Link href="/search" className="text-sm font-medium text-primary hover:underline">See all</Link>
+          </div>
+          <ProductGrid items={recent} />
+        </section>
+      ) : null}
     </div>
   );
 }

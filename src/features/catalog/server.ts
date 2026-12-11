@@ -3,13 +3,22 @@ import { cache } from 'react';
 import { ApiError } from '@/lib/api';
 import { catalogApi } from './api';
 import { toApiQuery } from './filters';
-import type { BrowseFilters, Category, ProductPage } from './types';
+import type { BrowseFilters, Category, ProductCardData, ProductPage } from './types';
 
 /** Server-side loaders for catalogue pages. They never throw: an unreachable API becomes a friendly state, not a crashed page. */
 
 export const loadCategories = cache(async (): Promise<Category[] | null> => {
   try {
     return await catalogApi.categories();
+  } catch {
+    return null;
+  }
+});
+
+/** The home page's "Recently added" list. Null (API down) hides the section instead of breaking the page. */
+export const loadRecentProducts = cache(async (): Promise<ProductCardData[] | null> => {
+  try {
+    return await catalogApi.recent();
   } catch {
     return null;
   }

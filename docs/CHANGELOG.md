@@ -1,5 +1,38 @@
 # Changelog
 
+## Change: home page, recent products and horizontal categories (11 Dec 2026)
+
+**Added**
+- **Recently added** on the home page: the 20 newest listed products in the usual product grid, with a *See all* link to search. It reads `GET /catalog/recent`, which the API caches in Redis for 5 minutes (the page itself also refreshes every 30 s). If the API is down the section simply hides.
+- `CategoryRow`: categories in one horizontal, swipeable, snapping row.
+
+**Changed**
+- *Shop by category* on the home page uses `CategoryRow` (up to 12 categories) instead of the wrapping grid. The category chips under the search box no longer wrap on wide screens: always one scrolling row.
+- `catalogApi.recent()` and `loadRecentProducts()`.
+
+**Removed**
+- The three "pillar" cards (One cart, many sellers / Escrow for lodges / Verified sellers) from the home page.
+
+## Fix: page flashed before the launch animation (11 Dec 2026)
+
+**Fixed**
+- When the installed app opened, the home page could show for a split second before the splash. The cover relied on a stylesheet file and on the boot script both being applied first. Now the splash carries its own inline `<style>` (`splash-css.ts`, replaces `splash.css`, which is deleted), and in an installed app it is up by default through a `(display-mode: standalone)` media query, so it is covering the screen in the very first paint. The boot script now only switches it **off** (`data-splash="off"`) for a launch that already played or for reduced motion.
+- Remove the old `src/components/splash/splash.css` from your copy.
+
+## Change: PWA launch animation and pinch-zoom lock (11 Dec 2026)
+
+**Added**
+- **Launch animation** for the installed app (`src/components/splash/`). Full Quvex fades in, *Quality*, *Verified*, *Exchange* slide down from the top one after another, the words leave and "uvex" tucks behind the Q while the Q glides to the centre, then the Q zooms in until its opening fills the screen and the home page is there. About 4.2 s; tap to skip.
+  - Runs only when the app is opened from the home screen (standalone display mode, or iOS "Add to Home Screen"), once per launch (`sessionStorage`), and not for people who asked for reduced motion. Add `?splash=1` to any URL to preview it in a browser tab.
+  - Plain server-rendered markup plus CSS keyframes, switched on by a tiny boot script before first paint (`boot-script.ts`), so there is no flash of the page and no wait for React. The Q is a vector traced from `public/brand/quvex-mark.png` (`q-paths.ts`), so it stays sharp at 60x. Dark mode uses the white ink.
+  - All timings live in `src/constants/splash.ts`.
+- `public/brand/quvex-uvex.png` and `quvex-uvex-light.png`: the "uvex" part of the wordmark, cut out for the animation.
+- **Pinch-zoom lock**: `maximumScale: 1` and `userScalable: false` in the viewport, `touch-action: pan-x pan-y` on `<html>` (no pinch, no double-tap zoom), and `useZoomLock` (`src/hooks/use-zoom-lock.ts`, mounted by `ZoomLock`) which cancels iOS Safari's `gesture*` events and two-finger touch moves.
+
+**Changed**
+- `src/app/layout.tsx`: mounts `SplashScreen`, `ZoomLock` and the boot script; viewport as above.
+- `src/app/globals.css`: `touch-action` on `html`.
+
 ## Fix: paid item came back into the cart (11 Dec 2026)
 
 **Fixed**

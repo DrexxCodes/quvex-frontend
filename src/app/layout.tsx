@@ -5,6 +5,8 @@ import type { Metadata, Viewport } from 'next';
 import { CartProvider, CartSheet } from '@/features/cart';
 import { PendingPaymentSync } from '@/features/checkout';
 import { THEME_SCRIPT } from '@/components/layout/ThemeScript';
+import { ZoomLock } from '@/components/layout/ZoomLock';
+import { SPLASH_BOOT_SCRIPT, SplashScreen } from '@/components/splash';
 import { env } from '@/lib/env';
 import './globals.css';
 
@@ -19,6 +21,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // Pinch-zoom is off so the app keeps its layout (<ZoomLock /> covers iOS, which ignores these two)
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
@@ -31,6 +36,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
         <Script id="quvex-theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <Script id="quvex-splash-boot" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: SPLASH_BOOT_SCRIPT }} />
+        <SplashScreen />
+        <ZoomLock />
         <CartProvider>
           {children}
           <CartSheet />

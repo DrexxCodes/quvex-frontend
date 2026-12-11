@@ -1,11 +1,14 @@
 import { api } from '@/lib/api';
-import type { Category, ProductPage, SubCategory } from './types';
+import type { Category, ProductCardData, ProductPage, SubCategory } from './types';
 
 /** Public reads. On the server these ride Next's data cache for a short time, matching the API's edge cache. */
 export const catalogApi = {
   categories: () => api<{ categories: Category[] }>('/catalog/categories', { next: { revalidate: 30 } }).then((r) => r.categories),
 
   category: (slug: string) => api<{ category: Category }>(`/catalog/categories/${encodeURIComponent(slug)}`, { next: { revalidate: 30 } }).then((r) => r.category),
+
+  /** The 20 newest products. The API keeps them in Redis for 5 minutes; this fetch rides Next's data cache for 30 s on top. */
+  recent: () => api<{ items: ProductCardData[] }>('/catalog/recent', { next: { revalidate: 30 } }).then((r) => r.items),
 
   products: (query: string, init: { signal?: AbortSignal; revalidate?: number } = {}) =>
     api<ProductPage>(`/catalog/products?${query}`, {

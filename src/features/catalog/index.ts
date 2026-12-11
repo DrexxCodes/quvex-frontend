@@ -1,6 +1,7 @@
 export { adminCatalogApi, catalogApi } from './api';
 export { CategoryCard } from './components/CategoryCard';
 export { CategoryGrid } from './components/CategoryGrid';
+export { CategoryRow } from './components/CategoryRow';
 export { CategoryIcon } from './components/CategoryIcon';
 export { ProductBrowser } from './components/ProductBrowser';
 export { ProductCard } from './components/ProductCard';
