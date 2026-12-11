@@ -12,6 +12,14 @@ const DURATION_MS = 300;
 const DISMISS_DISTANCE = 110; // px dragged down to close
 const DISMISS_VELOCITY = 0.6; // px/ms flick to close
 
+/** Width of the right-hand drawer from `lg` up (these override SIZES there, so a size="xl" sheet is not a wall-to-wall panel). */
+const DRAWER_SIZES = {
+  sm: 'lg:max-w-md',
+  md: 'lg:max-w-lg',
+  lg: 'lg:max-w-2xl',
+  xl: 'lg:max-w-3xl',
+} as const;
+
 const SIZES = {
   sm: 'max-w-md',
   md: 'max-w-xl',
@@ -26,10 +34,12 @@ export interface SheetProps {
   title: string;
   description?: string;
   hideTitle?: boolean;
-  /** Max width on large screens. The sheet is always bottom-anchored and centered. */
+  /** Max width on large screens (a bottom sheet is centered; a drawer is this wide). */
   size?: keyof typeof SIZES;
   /** false blocks backdrop click, Escape and drag (use for payments in flight). */
   dismissible?: boolean;
+  /** From the `lg` breakpoint up (default), show as a full-height drawer sliding in from the right. Phones and tablets keep the bottom sheet. Pass false to keep a centred bottom sheet everywhere. */
+  drawerOnLarge?: boolean;
   /** Sticky area under the scrolling body: primary actions live here. */
   footer?: ReactNode;
   className?: string;
@@ -39,8 +49,8 @@ export interface SheetProps {
 const noopSubscribe = () => () => {};
 
 /**
- * The one reusable bottom sheet. Slides up from the bottom on every screen size; on large
- * screens it is centered with a max width and rounded top corners.
+ * The one reusable sheet. A bottom sheet on phones and tablets; from `lg` up it is a full-height drawer from the right
+ * (set `drawerOnLarge={false}` to keep the centred bottom sheet on large screens).
  * Used for: cart, filters, variation picker, order details, confirmations, the day sheet, PIN pad.
  */
 export function Sheet({
@@ -51,6 +61,7 @@ export function Sheet({
   hideTitle = false,
   size = 'md',
   dismissible = true,
+  drawerOnLarge = true,
   footer,
   className,
   children,
@@ -110,6 +121,7 @@ export function Sheet({
 
   const onDragStart = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!dismissible || (e.target as HTMLElement).closest('button')) return;
+    if (drawerOnLarge && window.matchMedia('(min-width: 1024px)').matches) return; // a side drawer is not dragged down
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { startY: e.clientY, lastY: e.clientY, lastT: e.timeStamp, velocity: 0 };
     if (panelRef.current) panelRef.current.style.transition = 'none';
@@ -137,7 +149,7 @@ export function Sheet({
   if (!isClient || !mounted) return null;
 
   return createPortal(
-    <div data-state={visible ? 'open' : 'closed'} className="group fixed inset-0 z-50 flex items-end justify-center">
+    <div data-state={visible ? 'open' : 'closed'} className={cn('group fixed inset-0 z-50 flex items-end justify-center', drawerOnLarge && 'lg:items-stretch lg:justify-end')}>
       <div
         aria-hidden="true"
         onClick={close}
@@ -155,6 +167,9 @@ export function Sheet({
           'bg-card/95 shadow-sheet backdrop-blur-xl outline-none',
           'transition-transform duration-300 ease-sheet group-data-[state=open]:translate-y-0',
           SIZES[size],
+          drawerOnLarge && DRAWER_SIZES[size],
+          drawerOnLarge &&
+            'lg:h-dvh lg:max-h-none lg:translate-y-0 lg:translate-x-full lg:rounded-none lg:rounded-l-sheet lg:border-b-0 lg:border-r-0 lg:border-l group-data-[state=open]:lg:translate-x-0',
           className,
         )}
       >
@@ -163,9 +178,9 @@ export function Sheet({
           onPointerMove={onDragMove}
           onPointerUp={onDragEnd}
           onPointerCancel={onDragEnd}
-          className={cn('shrink-0 touch-none select-none px-5 pt-2.5', dismissible && 'cursor-grab active:cursor-grabbing')}
+          className={cn('shrink-0 touch-none select-none px-5 pt-2.5', drawerOnLarge && 'lg:pt-4', dismissible && (drawerOnLarge ? 'cursor-grab active:cursor-grabbing lg:cursor-auto' : 'cursor-grab active:cursor-grabbing'))}
         >
-          <div aria-hidden="true" className="mx-auto h-1.5 w-10 rounded-full bg-border" />
+          <div aria-hidden="true" className={cn('mx-auto h-1.5 w-10 rounded-full bg-border', drawerOnLarge && 'lg:hidden')} />
           <div className="flex items-start gap-3 pb-3 pt-3">
             <div className={cn('min-w-0 flex-1', hideTitle && 'sr-only')}>
               <h2 id={titleId} className="text-lg font-semibold leading-tight tracking-tight">

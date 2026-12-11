@@ -3,8 +3,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Avatar } from '@/components/avatars';
 import { Badge } from '@/components/ui/Badge';
+import { cn } from '@/lib/cn';
 import { formatNaira } from '@/lib/format';
 import type { ProductCardData } from '../types';
+import { AddToCartButton } from './AddToCartButton';
+
+/** Badges sit on a photo, so they get a solid card-coloured background in both themes (the soft tints are see-through and wash out on dark photos). */
+const OVERLAY = 'bg-card text-foreground shadow-sm ring-1 ring-border';
 
 /** Storefront tile. Sold out is a labelled badge, never colour alone. */
 export function ProductCard({ product, priority = false }: { product: ProductCardData; priority?: boolean }) {
@@ -29,8 +34,8 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
             </span>
           )}
           <span className="absolute left-2 top-2 flex flex-wrap gap-1">
-            {!product.inStock ? <Badge tone="neutral">Sold out</Badge> : null}
-            {product.condition !== 'new' ? <Badge tone="info" className="capitalize">{product.condition}</Badge> : null}
+            {!product.inStock ? <Badge tone="neutral" className={OVERLAY}>Sold out</Badge> : null}
+            {product.condition !== 'new' ? <Badge tone="info" className={cn(OVERLAY, 'capitalize text-info')}>{product.condition}</Badge> : null}
           </span>
         </span>
         <span className="flex flex-1 flex-col gap-1 px-2 pb-2 pt-3">
@@ -41,10 +46,13 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           </span>
         </span>
       </Link>
-      <Link href={`/seller/@${seller.username}`} className="tap flex items-center gap-2 mt-1 rounded-full bg-soft px-2 text-xs text-muted-foreground hover:text-foreground">
-        <Avatar seed={seller.username} kind="seller" src={seller.logoUrl} size={20} />
-        <span className="truncate">{seller.storeName}</span>
-      </Link>
+      <div className="mt-1 flex items-center gap-2">
+        <Link href={`/seller/@${seller.username}`} className="tap flex min-w-0 flex-1 items-center gap-2 rounded-full bg-soft px-2 text-xs text-muted-foreground hover:text-foreground">
+          <Avatar seed={seller.username} kind="seller" src={seller.logoUrl} size={20} />
+          <span className="truncate">{seller.storeName}</span>
+        </Link>
+        <AddToCartButton productId={product.id} title={product.title} inStock={product.inStock} needsOptions={product.needsOptions} />
+      </div>
     </article>
   );
 }

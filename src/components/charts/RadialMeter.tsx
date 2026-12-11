@@ -15,9 +15,10 @@ export function RadialMeter({ percent, color, center, caption, size = 176 }: { p
         </RadialBarChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
-        <div>
+        {/* the inner ring is ~72% of the size; keep the text well inside it */}
+        <div style={{ maxWidth: size * 0.56 }}>
           <p className="text-2xl font-bold leading-none tabular-nums">{center}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{caption}</p>
+          <p className="mt-1 text-balance text-[11px] leading-tight text-muted-foreground">{caption}</p>
         </div>
       </div>
     </div>

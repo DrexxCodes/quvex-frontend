@@ -1,5 +1,70 @@
 # Changelog
 
+## Fix: paid item came back into the cart (11 Dec 2026)
+
+**Fixed**
+- After paying, the item could reappear in the cart. Coming back from Paystack is a full page load, so the signed-in cart sync (merging the browser's saved lines into the account cart) started at the same moment the payment was being confirmed. When its answer arrived after the cart had been cleared, it put the old lines back. A sync that was started before a local change (clear, add, remove) is now ignored, so what the buyer just did always wins.
+
+## Change: payment success screen (11 Dec 2026)
+
+**Changed**
+- After a successful payment the return page shows the order-confirmed illustration (`public/illustrations/order-confirmed.svg`) beside the "Payment received" text (stacked on phones), with no card behind it. The other states (waiting, failed, sold out) are unchanged.
+
+## Fix: cart, Order ID, category cards, dark mode (11 Dec 2026)
+
+**Added**
+- **Add to cart on product cards**: a round cart button beside the store name on every card (categories, search, store pages). One tap adds one and shows a tick. A product with a required option (size, colour...) shows an options button that opens the product page instead; a sold-out product has it disabled. Category pages already load 20 at a time and load more on scroll.
+- **One Order ID per purchase**: *My orders* groups a multi-seller purchase under one Order ID (seller orders listed inside, with the combined total). The order page and the track page show the same Order ID, with each seller's own order number underneath.
+
+**Fixed**
+- **Cart after a sale**: the bought lines now leave the cart even if the buyer never came back from Paystack. The payment is remembered and checked on the next visit (`PendingPaymentSync`); the return page still empties the cart at once. The server also empties the saved cart on payment.
+- **Dark mode**: the home *Search* button no longer disappears on hover. The *Used* / *Refurbished* and *Sold out* labels on product photos have a solid background so they read clearly in both themes.
+
+**Changed**
+- `ProductCardData` has `needsOptions`; `OrderSummary` has `checkoutId` and `checkoutNumber`; `OrderDetail` has `checkoutNumber`.
+- 2 new tests (`tests/order-group.test.ts`).
+
+## Fix: Save draft spinning forever (11 Dec 2026)
+
+**Fixed**
+- Every backend call made through `api()` now gives up after 30 s (`timeoutMs` option) and shows "The server took too long to respond. Check your connection and try again." instead of leaving a spinner running. A caller's own abort signal (search-as-you-type) is untouched.
+- **Save draft** always clears its loading state, even if something unexpected is thrown.
+
+**Notes**
+- Pairs with the backend fix to the product update, where a failed validation could leave the request unanswered.
+
+## Fix: description editor lists (11 Dec 2026)
+
+**Fixed**
+- Pressing **Enter** inside a bulleted or numbered item now continues the list (`- ` or the next number) instead of dropping to a plain line. Splitting an item mid-text works, and later numbers are renumbered.
+- **Enter** on an empty item, or **Backspace** right after an empty marker, ends the list.
+- The toolbar list buttons now toggle: tapping again on lines that are already that list turns them back into plain text. Switching between bullets and numbers still works, and numbering skips blank lines.
+
+**Changed**
+- List editing logic lives in a new pure module, `features/product/richtext-edit.ts`; `RichTextEditor` only wires keys and buttons to it.
+- Stored markup and the renderer are unchanged, so existing descriptions are unaffected.
+- 7 new tests in `tests/richtext.test.ts`.
+
+## Stage 11: Referrals, Teams and scopes (11 Dec 2026)
+
+**Referrals**
+- **Account > Referrals** (`/account/referrals`, new link on the account page): generate your link once (`qvx-` + 6 letters or digits, e.g. `qvx-a93c4d`), copy or share `/signup?ref=qvx-a93c4d`, see your all-time total and a last-7-days bar graph (plain CSS bars, no chart library).
+- **Signup** reads `?ref=` and pre-fills an editable "Referral code (optional)" field; a malformed code is refused with a clear message. The code travels in the signup metadata. For **Google** sign-in it rides in a one-day cookie and `/auth/callback` claims it once the session exists (never blocks the sign-in).
+- **Admin > Referrals** (scope `referrals.view`): the 20 newest codes, more as you scroll; tap one for a drawer with its numbers, the last 7 days and the people who signed up with it (20 at a time, more on scroll; "Email not confirmed" ones are marked).
+
+**Teams and scopes**
+- **Admin > Teams** (scope `team.view`): responsive list of everyone with admin access (cards on phones, two columns from `lg`). Tap a person to switch their access on or off and toggle every scope (grouped by page, drawer on large screens). Super admins also add teammates (by the email of an existing account) and remove the admin role.
+- The admin layout asks the backend's **IAM endpoint** (`/iam/me`) what the admin may do, then hides menu items they lack, gates the page (a locked page shows a "no access" card with links to the pages they can open) and shows a clear screen when their access is switched off or the permissions cannot be loaded. The Paystack card in Settings needs `paystack.view`.
+- `useCan('scope')`, `<Can scope="...">` and `useScopes()` are available to every admin screen.
+- Toggling mirrors the server: turning an action on turns its View on; turning View off turns its actions off. Without super powers you can only toggle scopes you hold yourself.
+
+**Changed**
+- `DashboardShell` takes `scopes` and filters the admin menu; the Overview item is matched exactly even when it is hidden.
+- `NavItem` gained an optional `scope`; every admin item names one.
+- 7 new tests (`tests/stage11.test.ts`); 168 in total.
+
+**Notes**
+- The backend is the lock (every `/admin` request is checked against the scope table). Menu and page gating here is layout only. Individual buttons on older admin screens are not hidden per scope yet: a missing scope answers 403 with a clear message.
 ## Stage 10: Moderation and notifications (10 Dec 2026)
 
 **Added**
@@ -133,6 +198,53 @@
 - Removed the `loading.tsx` idea on the category page on purpose: streaming a skeleton sends status 200 before `notFound()` runs, which would make unknown categories soft 404s.
 - Tests: 57 (was 45): URL filter parsing and building (including naira to kobo), reorder helper, category form schema.
 - Not run in a browser yet: the admin screen and Realtime need a real Supabase project. Product links point at `/product/:id`, which arrives with the product pages (Stage 3 and 7).
+
+## Onboarding layout and typings fix (10 Dec 2026)
+
+- `/dashboard/onboarding` no longer sits in a narrow centred column on large screens: the page uses the full width of the shell, with store name + username and phone + WhatsApp paired side by side from `md` up. Mobile is unchanged (single column).
+- `useRouter` TS2305 in `OnboardingForm.tsx`: no code change needed. `next/navigation` exports it and `tsc --noEmit` passes on a clean install (Next 16.4.6); the error is a stale editor TypeScript server. Run **TypeScript: Restart TS Server** (or reload the window / reinstall deps).
+
+## Account page layout (10 Dec 2026)
+
+- `/account` now uses the full width on large screens: details form on the left, shortcut tiles (orders, lodge bookings, verification, roommate posts, admin or store link, sign out) in a two-column grid on the right. Mobile stays a single column.
+- New `features/auth/components/AccountLink.tsx` replaces five copies of the same link markup.
+
+## Admin shell polish (10 Dec 2026)
+
+- Scrollbars are thin and use the brand emerald (translucent) across the app, set once in `globals.css` (`scrollbar-width` and `scrollbar-color`, so it follows the theme).
+- Collapsed sidebar no longer shows a horizontal scrollbar: the nav clips sideways overflow and hides its own scrollbar while collapsed (it still scrolls with wheel and touch).
+- The admin card now shows the Quvex **Q** mark instead of a shield icon. `Logo` gained an `imgClassName` prop for sizing.
+
+## Seller dashboard: "Where the money goes" ring (10 Dec 2026)
+
+- The caption inside the ring ("Share of gross sales taken as fees") was wider than the ring and spilled over its edge. It is now short ("of sales taken as fees"), smaller, balanced across lines and limited to the ring's inner width (`RadialMeter`).
+
+## Sidebar scrolling bug (10 Dec 2026)
+
+- Fixed: at the bottom of a page the admin/seller sidebar slid up and left blank space under it. Cause: something extended the page below the shell, so the sticky sidebar ran out of room (reproduced in a headless browser: the sidebar was lifted by exactly the extra height). The shell root now uses `overflow-clip`, which stops anything poking out from making the page taller and, unlike `overflow-hidden`, keeps sticky working.
+- The sidebar nav uses `overscroll-contain`: scrolling the menu no longer drags the page once the menu reaches its end (most noticeable when collapsed, where the scrollbar is hidden).
+
+## Report as a right-hand drawer on large screens (10 Dec 2026)
+
+- **Every `Sheet` in the app** (report, cart, filters, order and refund details, lodge booking, wallet day sheet, PIN pads, admin sheets, date picker and the rest) is now a full-height drawer from the right from `lg` (1024px) up: left corners rounded, no drag handle, no drag-down. Phones and tablets keep the bottom sheet. Focus trap, Escape, backdrop click and scroll lock are unchanged.
+- Drawer width follows the sheet's `size` (sm 28rem, md 32rem, lg 42rem, xl 48rem), so a wide sheet is not a wall-to-wall panel.
+- `drawerOnLarge={false}` on a `Sheet` keeps the old centred bottom sheet on large screens, if one ever suits better.
+
+## Full-width store cover (10 Dec 2026)
+
+- `/seller/@username`: the cover now runs edge to edge on every screen size (it breaks out of the page container), with no rounded card or border behind the profile. Name, badges, bio and stats sit directly on the page background, aligned with the product grid below.
+- Cover height is capped (20rem) on very wide screens so it never takes over the page; the image is cropped from the centre.
+- `body { overflow-x: clip }` so the full-width section cannot cause a horizontal scrollbar next to the page scrollbar.
+
+## Store cover, logo fix, View my store (10 Dec 2026)
+
+- **Logo hidden by the cover:** the cover box was positioned and painted over the avatar that overlaps it. The avatar row now sits above it (`relative z-10`).
+- **Store cover:** pages show the seller's cover, or the new default (`public/brand/default-cover.webp`, 1600x400) when none is set. The cover uses a fixed 3:1 (phone) and 4:1 (larger) shape instead of fixed heights.
+- **Settings (`/dashboard/settings`, was a dead link):** new *Store appearance* card to add, change or reset the cover and the logo. Covers are centre-cropped in the browser to 1600x400 WebP (recommended size shown), logos compressed to 512 px. Saves on upload. New `cropImage` in `lib/image`, `authApi.updateStore`, `features/seller/components/StoreAppearance`.
+- **View my store:** sidebar and phone menu item that opens `/seller/@username` in a new tab (sellers only).
+- **Console error "script tag while rendering React component":** harmless in practice (the theme script still ran on the server HTML and stopped the light/dark flash), but it was noise. `ThemeScript` now uses `next/script` with `beforeInteractive`, which React does not warn about.
+- Session loader and `BusinessBanner` also read `banner_url`.
+- Needs the backend change below (`PATCH /auth/seller/store`). No SQL migration: `banner_url` and the `business-media` bucket already exist.
 
 ## Stage 1: Auth and roles (2 Dec 2026)
 

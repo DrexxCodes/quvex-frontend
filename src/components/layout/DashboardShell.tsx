@@ -1,9 +1,9 @@
 'use client';
 
-import { Clock, Menu, PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
+import { Clock, ExternalLink, Menu, PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { Avatar } from '@/components/avatars';
 import { Sheet } from '@/components/sheet';
@@ -29,12 +29,11 @@ export interface ShellStore {
   status: 'pending' | 'active' | 'suspended' | 'banned';
 }
 
-function NavList({ sections, collapsed, onNavigate }: { sections: NavSection[]; collapsed: boolean; onNavigate?: () => void }) {
+function NavList({ sections, homeHref, collapsed, onNavigate, storeHref }: { sections: NavSection[]; /** The first item of the full menu (Overview). It only matches its own address, even when filtering hid it. */ homeHref: string | undefined; collapsed: boolean; onNavigate?: () => void; storeHref?: string | null }) {
   const pathname = usePathname();
-  const roots = new Set(sections.map((s) => s.items[0]?.href));
   const all = sections.flatMap((s) => s.items);
   // the longest matching href wins, so /dashboard/products does not also light up Overview
-  const current = all.filter((i) => (roots.has(i.href) && i.href === all[0]?.href ? pathname === i.href : pathname === i.href || pathname.startsWith(`${i.href}/`))).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const current = all.filter((i) => (i.href === homeHref ? pathname === i.href : pathname === i.href || pathname.startsWith(`${i.href}/`))).sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
     <div className="space-y-5">
@@ -66,6 +65,24 @@ function NavList({ sections, collapsed, onNavigate }: { sections: NavSection[]; 
           </ul>
         </div>
       ))}
+      {storeHref ? (
+        <ul>
+          <li>
+            <Link
+              href={storeHref}
+              target="_blank"
+              rel="noopener"
+              onClick={onNavigate}
+              title={collapsed ? 'View my store' : undefined}
+              className={cn('tap flex items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', collapsed && 'justify-center px-0')}
+            >
+              <ExternalLink className="size-5 shrink-0" aria-hidden="true" />
+              <span className={cn(collapsed && 'sr-only')}>View my store</span>
+              <span className="sr-only">(opens in a new tab)</span>
+            </Link>
+          </li>
+        </ul>
+      ) : null}
     </div>
   );
 }
@@ -92,8 +109,8 @@ function StoreCard({ store, area }: { store: ShellStore | null; area: 'seller' |
   if (area === 'admin' || !store) {
     return (
       <div className="flex items-center gap-3 rounded-2xl border border-border bg-soft p-3">
-        <span className="grid size-10 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground">
-          <ShieldCheck className="size-5" aria-hidden="true" />
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft">
+          <Logo variant="mark" href={null} imgClassName="h-6" />
         </span>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">Quvex admin</p>
@@ -140,18 +157,30 @@ interface ShellProps {
   navKey: keyof typeof SECTIONS;
   user: ShellUser;
   store?: ShellStore | null;
+  /** Admin area: the scopes the admin holds (from the IAM endpoint). Menu items whose scope is missing are hidden. */
+  scopes?: string[];
   banner?: ReactNode;
   children: ReactNode;
 }
 
 /** Seller and admin chrome: white sidebar on a mint canvas, greeting header, collapsible from md up, menu sheet on phones. */
-export function DashboardShell({ title, navKey, user, store = null, banner, children }: ShellProps) {
-  const sections = SECTIONS[navKey];
+export function DashboardShell({ title, navKey, user, store = null, scopes, banner, children }: ShellProps) {
+  const full = SECTIONS[navKey];
+  const homeHref = full[0]?.items[0]?.href;
+  const sections = useMemo(() => {
+    if (!scopes) return full;
+    const held = new Set(scopes);
+    return full.map((s) => ({ ...s, items: s.items.filter((i) => !i.scope || held.has(i.scope)) })).filter((s) => s.items.length);
+  }, [full, scopes]);
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // sellers can open their public page in a new tab (admins have no store page)
+  const storeHref = navKey === 'seller' && store ? `/seller/@${store.username}` : null;
 
+  // overflow-clip on the root: anything poking out below the shell (popovers, hidden panels) must not make the page taller than the shell,
+  // otherwise the sticky sidebar runs out of room and scrolls away at the bottom of the page. clip (unlike hidden) keeps sticky working.
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh overflow-clip bg-background">
       {banner}
       <div className="flex">
         <aside
@@ -175,8 +204,8 @@ export function DashboardShell({ title, navKey, user, store = null, banner, chil
           ) : (
             <StoreCard store={store} area={navKey} />
           )}
-          <nav aria-label={title} className="flex-1 overflow-y-auto">
-            <NavList sections={sections} collapsed={collapsed} />
+          <nav aria-label={title} className={cn('flex-1 overflow-y-auto overflow-x-hidden overscroll-contain', collapsed && '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden')}>
+            <NavList sections={sections} homeHref={homeHref} collapsed={collapsed} storeHref={storeHref} />
           </nav>
           {!collapsed && store ? <StatusCard store={store} /> : null}
         </aside>
@@ -210,7 +239,7 @@ export function DashboardShell({ title, navKey, user, store = null, banner, chil
         <div className="space-y-4 pb-2">
           <StoreCard store={store} area={navKey} />
           <nav aria-label={title}>
-            <NavList sections={sections} collapsed={false} onNavigate={() => setMenuOpen(false)} />
+            <NavList sections={sections} homeHref={homeHref} collapsed={false} onNavigate={() => setMenuOpen(false)} storeHref={storeHref} />
           </nav>
           {store ? <StatusCard store={store} /> : null}
         </div>

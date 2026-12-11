@@ -156,7 +156,7 @@ export function SellerDashboard({ storeName, children }: { storeName: string; ch
 
             <ChartCard title="Where the money goes" subtitle="Quvex fee as a share of sales" table={{ caption: 'Fees and earnings', head: ['Measure', 'Amount'], rows: [['Gross sales', formatNaira(t!.grossKobo)], ['Quvex fees', formatNaira(t!.feesKobo)], ['Refunds', formatNaira(t!.refundsKobo)], ['Net earnings', formatNaira(t!.netKobo)]] }}>
               <div className="flex flex-col items-center gap-4 sm:flex-row">
-                <RadialMeter percent={feeShare} color={colorAt(2)} center={`${feeShare}%`} caption="Share of gross sales taken as fees" />
+                <RadialMeter percent={feeShare} color={colorAt(2)} center={`${feeShare}%`} caption="of sales taken as fees" />
                 <dl className="w-full flex-1 space-y-2 text-sm">
                   {[['Gross sales', t!.grossKobo], ['Quvex fees', t!.feesKobo], ['Refunds', t!.refundsKobo], ['Net earnings', t!.netKobo]].map(([k, v]) => (
                     <div key={k as string} className="flex justify-between gap-3"><dt className="text-muted-foreground">{k}</dt><dd className="font-medium tabular-nums">{formatNaira(v as number)}</dd></div>

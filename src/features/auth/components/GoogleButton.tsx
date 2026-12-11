@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { saveRefCookie } from '@/features/referrals/lib/ref';
 import { env } from '@/lib/env';
 import { useSupabase } from '../hooks/use-session';
 import { OrDivider } from './AuthButton';
@@ -15,13 +16,14 @@ const GoogleMark = () => (
 );
 
 /** "Or continue with Google" under the form. Renders nothing unless NEXT_PUBLIC_ENABLE_GOOGLE_AUTH=true. */
-export function GoogleButton({ next }: { next: string }) {
+export function GoogleButton({ next, refCode = null }: { next: string; /** A valid referral code to carry through the sign-in (Google cannot carry signup metadata). */ refCode?: string | null }) {
   const supabase = useSupabase();
   const [busy, setBusy] = useState(false);
   if (!env.googleAuth || !supabase) return null;
 
   async function go() {
     setBusy(true);
+    saveRefCookie(refCode); // the callback claims it once the session exists; a clear removes a stale one
     const { error } = await supabase!.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${env.appUrl}/auth/callback?next=${encodeURIComponent(next)}` } });
     if (error) setBusy(false);
   }

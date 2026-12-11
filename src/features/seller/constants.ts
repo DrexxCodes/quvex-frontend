@@ -18,3 +18,7 @@ export const RANGE_PRESETS = [
   { key: '30d', label: '30 days', days: 30 },
   { key: '90d', label: '90 days', days: 90 },
 ] as const;
+
+/** Store cover: shown when a seller has not uploaded one. Uploads are centre-cropped to this exact shape (4:1). */
+export const DEFAULT_COVER = '/brand/default-cover.webp';
+export const COVER_SIZE = { width: 1600, height: 400 } as const;

@@ -26,7 +26,7 @@ export default async function HomePage() {
           <label htmlFor="home-q" className="sr-only">Search products</label>
           <Search className="ml-3 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <input id="home-q" name="q" type="search" maxLength={80} autoComplete="off" enterKeyHint="search" placeholder="Search products" className="h-11 min-w-0 flex-1 bg-transparent text-base placeholder:text-muted-foreground/80 focus:outline-none" />
-          <button type="submit" className="tap inline-flex items-center gap-2 rounded-full bg-navy px-5 text-sm font-medium text-white hover:bg-navy/90 dark:bg-primary dark:text-primary-foreground">Search</button>
+          <button type="submit" className="tap inline-flex items-center gap-2 rounded-full bg-navy px-5 text-sm font-medium text-white hover:bg-navy/90 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-hover dark:hover:text-primary-foreground">Search</button>
         </form>
         {categories?.length ? (
           <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="group" aria-label="Popular categories">

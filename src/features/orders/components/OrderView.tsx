@@ -11,11 +11,15 @@ const when = (iso: string) => formatDate(iso, { day: 'numeric', month: 'short', 
 /** Everything about one order, read only. The caller adds the actions (buyer, seller) around it. */
 export function OrderView({ order, viewer }: { order: OrderDetail; viewer: 'buyer' | 'seller' }) {
   return (
-    <div className="space-y-4">
+    // @container: two columns when this block itself is wide (buyer pages on big screens), one column in the seller side sheet and on phones
+    <div className="@container">
+    <div className="grid gap-4 @3xl:grid-cols-5 @3xl:items-start">
+      <div className="space-y-4 @3xl:col-span-3">
       <Card className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <p className="font-mono text-sm font-semibold tracking-wide">{order.orderNumber}</p>
+            {viewer === 'buyer' ? <p className="text-sm"><span className="text-muted-foreground">Order ID </span><span className="font-mono font-semibold tracking-wide">{order.checkoutNumber}</span></p> : null}
+            <p className={viewer === 'buyer' ? 'font-mono text-xs tracking-wide text-muted-foreground' : 'font-mono text-sm font-semibold tracking-wide'}>{viewer === 'buyer' ? `Seller order ${order.orderNumber}` : order.orderNumber}</p>
             <p className="text-sm text-muted-foreground">{viewer === 'buyer' ? order.storeName : order.contact.name} · {when(order.createdAt)}{viewer === 'buyer' && order.storeBadge ? <VerifiedBadge kind={order.storeBadge} compact className="ml-2" /> : null}</p>
           </div>
           <OrderStatusBadge status={order.status} />
@@ -50,7 +54,9 @@ export function OrderView({ order, viewer }: { order: OrderDetail; viewer: 'buye
           {viewer === 'seller' && order.sellerNetKobo !== undefined ? <div className="flex justify-between border-t border-border/60 pt-1.5"><dt className="text-muted-foreground">You receive</dt><dd className="font-semibold tabular-nums">{formatNaira(order.sellerNetKobo)}</dd></div> : null}
         </dl>
       </Card>
+      </div>
 
+      <div className="space-y-4 @3xl:col-span-2">
       <Card className="space-y-1 text-sm">
         <h3 className="mb-1 font-semibold">{viewer === 'seller' ? 'Deliver to' : 'Delivery'}</h3>
         <p className="font-medium">{order.contact.name}</p>
@@ -89,6 +95,8 @@ export function OrderView({ order, viewer }: { order: OrderDetail; viewer: 'buye
           ))}
         </ol>
       </Card>
+      </div>
+    </div>
     </div>
   );
 }

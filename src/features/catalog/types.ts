@@ -34,6 +34,8 @@ export interface ProductCardData {
   coverUrl: string | null;
   condition: ProductCondition;
   inStock: boolean;
+  /** True when the buyer must pick an option (size, colour...) first, so the card links to the product page instead of adding it. */
+  needsOptions: boolean;
   seller: { username: string; storeName: string; logoUrl: string | null };
 }
 

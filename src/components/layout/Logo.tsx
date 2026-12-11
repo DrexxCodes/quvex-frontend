@@ -9,6 +9,8 @@ interface LogoProps {
   className?: string;
   /** Pass null to render without a link. */
   href?: string | null;
+  /** Extra classes for the image itself (for example `h-6` to shrink the mark). */
+  imgClassName?: string;
 }
 
 const SRC = {
@@ -16,10 +18,10 @@ const SRC = {
   mark: { dark: '/brand/quvex-mark.png', light: '/brand/quvex-mark-light.png', w: 722, h: 690, cls: 'h-9' },
 } as const;
 
-export function Logo({ variant = 'wordmark', tone = 'auto', className, href = '/' }: LogoProps) {
+export function Logo({ variant = 'wordmark', tone = 'auto', className, href = '/', imgClassName }: LogoProps) {
   const s = SRC[variant];
   const img = (src: string, extra?: string) => (
-    <Image src={src} alt="" width={s.w} height={s.h} priority className={cn(s.cls, 'w-auto object-contain', extra)} />
+    <Image src={src} alt="" width={s.w} height={s.h} priority className={cn(s.cls, 'w-auto object-contain', imgClassName, extra)} />
   );
   const content =
     tone === 'light' ? (

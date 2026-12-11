@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ordersApi } from '../api';
+import { ORDER_PAGE_WIDTH } from '../constants';
 import { errorText, useAuthedApi } from '../hooks/use-api';
 import { useBuyerOrder } from '../hooks/use-order';
 import type { Access, OrderDetail } from '../types';
@@ -76,7 +77,7 @@ export function BuyerOrderScreen({ id, orderToken }: { id: string; orderToken?: 
   const { order, error, reload } = useBuyerOrder(id, access, ready && Boolean(token || orderToken));
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className={`${ORDER_PAGE_WIDTH} space-y-4`}>
       <Link href={token ? '/orders' : '/'} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ChevronLeft className="size-4" aria-hidden="true" />{token ? 'My orders' : 'Home'}</Link>
       {ready && !token && !orderToken ? (
         <Card className="space-y-2 py-10 text-center"><p className="font-medium">Sign in to see this order</p><Link href={`/login?next=/orders/${id}`} className="font-semibold text-primary underline">Sign in</Link></Card>

@@ -3,7 +3,7 @@
 import { Clock, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { formatDate } from '@/lib/format';
 import type { SessionContext } from '../server';
 import { useSupabase } from '../hooks/use-session';
@@ -11,7 +11,7 @@ import type { BusinessStatus } from '../types';
 
 type Biz = NonNullable<SessionContext['business']>;
 
-const COLUMNS = 'store_name, username, status, status_reason, suspended_until, logo_url, kind, block_publishing';
+const COLUMNS = 'store_name, username, status, status_reason, suspended_until, logo_url, banner_url, kind, block_publishing';
 
 /**
  * Persistent top banner for seller pages. It starts from what the server rendered, then listens for changes to the owner's business row
@@ -21,6 +21,7 @@ const COLUMNS = 'store_name, username, status, status_reason, suspended_until, l
 export function BusinessBanner({ userId, business }: { userId: string | null; business: SessionContext['business'] }) {
   const supabase = useSupabase();
   const router = useRouter();
+  const instance = useId();
   const [seen, setSeen] = useState<{ from: SessionContext['business']; live: SessionContext['business'] }>({ from: business, live: business });
   // a fresh server render (after router.refresh or navigation) replaces what we hold
   if (seen.from !== business) setSeen({ from: business, live: business });
@@ -39,6 +40,7 @@ export function BusinessBanner({ userId, business }: { userId: string | null; bu
         statusReason: data.status_reason as string | null,
         suspendedUntil: data.suspended_until as string | null,
         logoUrl: data.logo_url as string | null,
+        bannerUrl: data.banner_url as string | null,
         kind: data.kind as Biz['kind'],
         blockPublishing: data.block_publishing as boolean,
       };
@@ -46,14 +48,14 @@ export function BusinessBanner({ userId, business }: { userId: string | null; bu
       router.refresh();
     };
     const channel = supabase
-      .channel(`business:${userId}`)
+      .channel(`business:${userId}:${instance}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'businesses', filter: `owner_id=eq.${userId}` }, () => void reload())
       .subscribe();
     return () => {
       active = false;
       void supabase.removeChannel(channel);
     };
-  }, [supabase, userId, router]);
+  }, [supabase, userId, router, instance]);
 
   if (!live) return null;
 

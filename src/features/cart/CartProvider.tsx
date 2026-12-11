@@ -54,6 +54,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const syncedFor = useRef<string | null>(null);
+  /** Bumped on every local change (add, remove, clear). A login merge that was started before a change must not overwrite it. */
+  const version = useRef(0);
   const tokenRef = useRef(token);
   useEffect(() => {
     tokenRef.current = token;
@@ -86,9 +88,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
     if (syncedFor.current === userId) return;
     syncedFor.current = userId;
+    const startedAt = version.current;
     cartApi
       .merge(token, read())
       .then((merged) => {
+        // The buyer paid (cart cleared) or edited the cart while this was in flight: what they just did wins, or a paid item would reappear.
+        if (version.current !== startedAt) return;
         const clean = normalizeLines(merged);
         write(clean);
         setLines(clean);
@@ -111,6 +116,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback(
     (fn: (prev: CartLine[]) => CartLine[]) => {
+      version.current += 1;
       setLines((prev) => {
         const next = fn(prev);
         persist(next);

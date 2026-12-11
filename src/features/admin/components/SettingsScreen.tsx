@@ -12,6 +12,7 @@ import type { PlatformSettings } from '@/features/settings';
 import { NUMBER_FIELDS, MIN_UPLOAD_FEE_KOBO, UNIT_SUFFIX, parseField, toText } from '../settings-fields';
 import { errorText } from '../hooks/use-admin-api';
 import { useSettings } from '../hooks/use-settings';
+import { useCan } from '@/features/iam';
 import { PaystackCard } from './PaystackCard';
 
 type Notice = { tone: 'ok' | 'error'; text: string } | null;
@@ -43,6 +44,7 @@ function CardHead({ icon: Icon, title, body }: { icon: typeof ClipboardCheck; ti
 /** Platform settings. Toggles save the moment they are flipped; sellers see the change on their next request. */
 export function SettingsScreen() {
   const { settings, error, save } = useSettings();
+  const canPaystack = useCan('paystack.view'); // the Paystack connection has its own scope
   const [pending, setPending] = useState<Partial<PlatformSettings>>({});
   const [notice, setNotice] = useState<Notice>(null);
   const [feeText, setFeeText] = useState<string | null>(null);
@@ -141,7 +143,7 @@ export function SettingsScreen() {
         </div>
 
         <div className="space-y-5">
-          <PaystackCard />
+          {canPaystack ? <PaystackCard /> : null}
         </div>
       </div>
 

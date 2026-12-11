@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useSupabase } from '@/features/auth';
 import { useAuthedApi } from '@/features/orders/hooks/use-api';
 import { notificationsApi } from '../api';
@@ -13,6 +13,12 @@ export function useUnread(onNew?: () => void) {
   const supabase = useSupabase();
   const { run, signedIn, userId } = useAuthedApi();
   const [unread, setUnread] = useState(0);
+  // the bell and the inbox page both use this hook; Supabase hands back the same channel for the same name, and a subscribed channel refuses new listeners
+  const instance = useId();
+  const onNewRef = useRef(onNew);
+  useEffect(() => {
+    onNewRef.current = onNew;
+  });
 
   const refresh = useCallback(() => {
     run((t) => notificationsApi.unread(t)).then(setUnread).catch(() => undefined);
@@ -32,16 +38,16 @@ export function useUnread(onNew?: () => void) {
   useEffect(() => {
     if (!supabase || !userId) return;
     const channel = supabase
-      .channel(`notifications:${userId}`)
+      .channel(`notifications:${userId}:${instance}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, () => {
         refresh();
-        onNew?.();
+        onNewRef.current?.();
       })
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [supabase, userId, refresh, onNew]);
+  }, [supabase, userId, refresh, instance]);
 
   return { unread, setUnread, refresh, signedIn };
 }

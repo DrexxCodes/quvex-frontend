@@ -10,6 +10,10 @@ export const authApi = {
   usernameAvailable: (username: string, signal?: AbortSignal) =>
     api<{ available: boolean; reason: string | null }>(`/auth/username-available?username=${encodeURIComponent(username)}`, signal ? { signal } : {}),
 
+  /** Logo and cover. `null` clears one (the default cover or a generated logo shows again). */
+  updateStore: (token: string, body: { logoUrl?: string | null; bannerUrl?: string | null }) =>
+    api<{ business: Business }>('/auth/seller/store', { method: 'PATCH', token, body }),
+
   onboardSeller: (
     token: string,
     body: { storeName: string; username: string; kind: BusinessKind; bio?: string; contactPhone: string; whatsapp?: string; logoUrl?: string },

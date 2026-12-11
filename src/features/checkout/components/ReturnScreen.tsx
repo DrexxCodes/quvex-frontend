@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckCircle2, Clock, XCircle } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -9,7 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { useCart } from '@/features/cart';
 import { useSession } from '@/features/auth/hooks/use-session';
 import { checkoutApi } from '../api';
-import { orderLinkFor } from '../storage';
+import { clearPendingPayment, orderLinkFor } from '../storage';
 import type { VerifyResult } from '../types';
 
 const MAX_TRIES = 8;
@@ -54,6 +55,7 @@ export function ReturnScreen() {
       cleared.current = true;
       clear();
     }
+    if (result && result.status !== 'pending') clearPendingPayment(result.reference);
   }, [result, clear]);
 
   const token = result?.checkoutId ? orderLinkFor(result.checkoutId) : null;
@@ -69,7 +71,17 @@ export function ReturnScreen() {
     return <State icon={Clock} tone="info" title={tries >= MAX_TRIES ? 'Still waiting for the bank' : 'Confirming your payment'} body={tries >= MAX_TRIES ? 'Paystack has not confirmed it yet. If you were charged, your order will appear within a few minutes.' : 'This takes a few seconds. Please do not close this page.'} action={tries >= MAX_TRIES ? <Link href={trackHref} className="font-semibold underline">Check my orders</Link> : null} busy={tries < MAX_TRIES} />;
   }
   if (result.status === 'paid') {
-    return <State icon={CheckCircle2} tone="success" title="Payment received" body="Thank you! The sellers have been told and will start preparing your order." action={<Link href={trackHref} className="tap inline-flex h-12 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground">Track my order</Link>} />;
+    return (
+      <section role="status" aria-live="polite" className="mx-auto flex max-w-4xl flex-col items-center gap-6 py-6 text-center md:flex-row md:gap-12 md:py-12 md:text-left">
+        <Image src="/illustrations/order-confirmed.svg" alt="" width={816} height={621} priority unoptimized className="h-auto w-full max-w-xs md:w-1/2 md:max-w-md" />
+        <div className="flex flex-col items-center gap-3 md:flex-1 md:items-start">
+          <span className="grid size-12 place-items-center rounded-full bg-success-soft text-success"><CheckCircle2 className="size-6" aria-hidden="true" /></span>
+          <h1 className="text-2xl font-bold sm:text-3xl">Payment received</h1>
+          <p className="text-muted-foreground">Thank you! The sellers have been told and will start preparing your order.</p>
+          <Link href={trackHref} className="tap mt-2 inline-flex h-12 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary-hover">Track my order</Link>
+        </div>
+      </section>
+    );
   }
   if (result.reason === 'out_of_stock') {
     return <State icon={XCircle} tone="danger" title="Sorry, an item just sold out" body="Your payment went through but we could not keep the order, so you are being refunded in full. Paystack returns it to your card, which can take a few days." action={<Link href="/cart" className="font-semibold underline">Back to my cart</Link>} />;

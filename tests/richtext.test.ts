@@ -1,3 +1,4 @@
+import { continueList, removeEmptyMarker, toggleList } from '@/features/product/richtext-edit';
 import { describe, expect, it } from 'vitest';
 import { parseInline, parseRichText, richTextToPlain } from '@/features/product/richtext';
 
@@ -21,5 +22,27 @@ describe('rich text', () => {
   it('handles empty and windows newlines', () => {
     expect(parseRichText('')).toEqual([]);
     expect(parseRichText('- a\r\n- b').map((x) => x.type)).toEqual(['ul']);
+  });
+});
+
+describe('list editing', () => {
+  it('continues numbered lists and renumbers what follows', () => {
+    const r = continueList('1. a\n2. b', 4, 4)!;
+    expect(r.text).toBe('1. a\n2. \n3. b');
+    expect(r.start).toBe(8);
+  });
+  it('continues bullets', () => expect(continueList('- a', 3, 3)).toMatchObject({ text: '- a\n- ', start: 6 }));
+  it('splits an item at the caret', () => expect(continueList('1. ab', 4, 4)!.text).toBe('1. a\n2. b'));
+  it('ends the list on an empty item', () => expect(continueList('- a\n- ', 6, 6)).toMatchObject({ text: '- a\n', start: 4 }));
+  it('ignores plain lines', () => expect(continueList('hello', 5, 5)).toBeNull());
+  it('backspace removes an empty marker only', () => {
+    expect(removeEmptyMarker('3. ', 3, 3)!.text).toBe('');
+    expect(removeEmptyMarker('3. x', 4, 4)).toBeNull();
+  });
+  it('toggles lists on and off', () => {
+    const on = toggleList('a\nb', 0, 3, 'ol');
+    expect(on.text).toBe('1. a\n2. b');
+    expect(toggleList(on.text, 0, on.text.length, 'ol').text).toBe('a\nb');
+    expect(toggleList('1. a', 0, 4, 'ul').text).toBe('- a');
   });
 });

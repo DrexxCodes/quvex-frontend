@@ -20,6 +20,13 @@ export const signupSchema = z.object({
     .regex(/^(\+?[0-9\s-]{7,16})?$/, 'Enter a valid phone number')
     .optional(),
   password,
+  /** Referral code from a shared link or typed in. Empty is fine; anything else must look like qvx-a93c4d. */
+  ref: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^(qvx-[a-z0-9]{6})?$/, 'A referral code looks like qvx-a93c4d')
+    .optional(),
 });
 
 export const forgotSchema = z.object({ email });

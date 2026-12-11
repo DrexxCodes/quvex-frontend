@@ -15,7 +15,7 @@ import { checkoutApi } from '../api';
 import { createAttemptKeys } from '../idempotency';
 import { toBody, validateForm } from '../schema';
 import type { FormErrors } from '../schema';
-import { saveOrderLink } from '../storage';
+import { saveOrderLink, savePendingPayment } from '../storage';
 import { EMPTY_FORM } from '../types';
 import type { CheckoutForm } from '../types';
 
@@ -62,6 +62,7 @@ export function CheckoutScreen() {
       const fingerprint = JSON.stringify([lines, v.value]);
       const start = await checkoutApi.start(toBody(keyFor(fingerprint), lines, v.value), token);
       saveOrderLink(start.checkoutId, start.accessToken);
+      savePendingPayment({ reference: start.reference, lines: lines.map((l) => ({ productId: l.productId, valueIds: l.valueIds })), at: Date.now() });
       window.location.assign(start.authorizationUrl);
     } catch (e) {
       setBusy(false);

@@ -113,7 +113,7 @@ export function OnboardingForm() {
               </Button>
             ) : null}
           </div>
-          <p className="text-xs text-muted-foreground">Optional. Without one we generate an avatar from your username.</p>
+          <p className="text-xs text-muted-foreground">If you don&apos;t have a logo, we&apos;ll generate one for you.</p>
         </div>
       </div>
 
@@ -129,38 +129,40 @@ export function OnboardingForm() {
         <p className="text-sm text-muted-foreground">{BUSINESS_KINDS.find((k) => k.value === kind)?.hint}</p>
       </fieldset>
 
-      <Field label="Store name" error={errors.storeName}>
-        {({ id, describedBy, invalid }) => <Input id={id} name="storeName" autoComplete="organization" placeholder="Ada's Gadgets" aria-describedby={describedBy} aria-invalid={invalid || undefined} />}
-      </Field>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Field label="Store name" error={errors.storeName}>
+          {({ id, describedBy, invalid }) => <Input id={id} name="storeName" autoComplete="organization" placeholder="Ada's Gadgets" aria-describedby={describedBy} aria-invalid={invalid || undefined} />}
+        </Field>
 
-      <Field label="Store username" hint={usernameHint} error={errors.username ?? (check.status === 'bad' && username ? check.reason : undefined)}>
-        {({ id, describedBy, invalid }) => (
-          <div className="relative">
-            <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
-              @
-            </span>
-            <Input
-              id={id}
-              name="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="pl-9"
-              placeholder="adas_gadgets"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              aria-describedby={describedBy}
-              aria-invalid={invalid || undefined}
-            />
-          </div>
-        )}
-      </Field>
+        <Field label="Store username" hint={usernameHint} error={errors.username ?? (check.status === 'bad' && username ? check.reason : undefined)}>
+          {({ id, describedBy, invalid }) => (
+            <div className="relative">
+              <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
+                @
+              </span>
+              <Input
+                id={id}
+                name="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="pl-9"
+                placeholder="adas_gadgets"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+              />
+            </div>
+          )}
+        </Field>
+      </div>
 
       <Field label="Bio (optional)" hint={`${bio.length}/500`}>
         {({ id, describedBy }) => <Textarea id={id} value={bio} maxLength={500} onChange={(e) => setBio(e.target.value)} placeholder="What do you sell?" aria-describedby={describedBy} />}
       </Field>
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         <Field label="Contact phone" error={errors.contactPhone}>
           {({ id, describedBy, invalid }) => <Input id={id} name="contactPhone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0801 234 5678" aria-describedby={describedBy} aria-invalid={invalid || undefined} />}
         </Field>

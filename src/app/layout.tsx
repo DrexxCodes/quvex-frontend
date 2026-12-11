@@ -1,8 +1,10 @@
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
+import Script from 'next/script';
 import type { Metadata, Viewport } from 'next';
 import { CartProvider, CartSheet } from '@/features/cart';
-import { ThemeScript } from '@/components/layout/ThemeScript';
+import { PendingPaymentSync } from '@/features/checkout';
+import { THEME_SCRIPT } from '@/components/layout/ThemeScript';
 import { env } from '@/lib/env';
 import './globals.css';
 
@@ -27,13 +29,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
-      <head>
-        <ThemeScript />
-      </head>
       <body className="min-h-dvh antialiased">
+        <Script id="quvex-theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <CartProvider>
           {children}
           <CartSheet />
+          <PendingPaymentSync />
         </CartProvider>
       </body>
     </html>

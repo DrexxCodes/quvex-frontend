@@ -107,8 +107,12 @@ export function ProductForm({ initial, storeStatus, blockPublishing = false, ret
   async function saveDraft() {
     setBusy('draft');
     setNotice(null);
-    const p = await save();
-    setBusy(null);
+    let p: SellerProduct | null = null;
+    try {
+      p = await save();
+    } finally {
+      setBusy(null);
+    }
     if (p) setNotice({ tone: 'ok', text: live ? 'Changes saved.' : 'Draft saved.' });
   }
 

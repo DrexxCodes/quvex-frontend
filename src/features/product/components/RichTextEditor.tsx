@@ -1,8 +1,9 @@
 'use client';
 
 import { Bold, Italic, List, ListOrdered } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, type KeyboardEvent } from 'react';
 import { cn } from '@/lib/cn';
+import { continueList, removeEmptyMarker, toggleList } from '../richtext-edit';
 
 interface Props {
   id?: string;
@@ -14,7 +15,7 @@ interface Props {
   placeholder?: string;
 }
 
-/** Textarea with a small toolbar (bold, italic, bullets, numbers). Stores the safe markup from `richtext.ts`. */
+/** Textarea with a small toolbar (bold, italic, bullets, numbers). Enter continues a list; Enter or Backspace on an empty item ends it. Stores the safe markup from `richtext.ts`. */
 export function RichTextEditor({ id, value, onChange, maxLength = 20000, invalid, describedBy, placeholder }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -38,14 +39,18 @@ export function RichTextEditor({ id, value, onChange, maxLength = 20000, invalid
       });
       return;
     }
-    edit((t, s, e) => {
-      const from = t.lastIndexOf('\n', s - 1) + 1;
-      const nl = t.indexOf('\n', e);
-      const to = nl === -1 ? t.length : nl;
-      const lines = t.slice(from, to).split('\n');
-      const block = lines.map((l, i) => `${kind === 'ol' ? `${i + 1}. ` : '- '}${l.replace(/^\s*([-*]|\d+[.)])\s+/, '')}`).join('\n');
-      return { text: t.slice(0, from) + block + t.slice(to), start: from, end: from + block.length };
-    });
+    edit((t, s, e) => toggleList(t, s, e, kind));
+  }
+
+  function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.nativeEvent.isComposing || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== 'Enter' && e.key !== 'Backspace') return;
+    const el = e.currentTarget;
+    const run = e.key === 'Enter' ? continueList : removeEmptyMarker;
+    const r = run(el.value, el.selectionStart, el.selectionEnd);
+    if (!r) return;
+    e.preventDefault();
+    edit(() => r);
   }
 
   const tools = [
@@ -74,6 +79,7 @@ export function RichTextEditor({ id, value, onChange, maxLength = 20000, invalid
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
         className="block min-h-40 w-full resize-y bg-transparent px-4 py-3 text-base outline-none placeholder:text-muted-foreground/80"
       />
     </div>

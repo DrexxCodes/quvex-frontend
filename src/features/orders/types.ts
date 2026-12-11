@@ -7,6 +7,10 @@ export type RefundStatus = 'requested' | 'rejected' | 'escalated' | 'processing'
 export interface OrderSummary {
   id: string;
   orderNumber: string;
+  /** The purchase this order belongs to. Every seller's order bought together shares it. */
+  checkoutId: string;
+  /** The buyer's one Order ID for the whole purchase. */
+  checkoutNumber: string;
   status: OrderStatus;
   storeName: string;
   storeBadge: BadgeKind | null;
@@ -66,6 +70,7 @@ export interface OrderDetail {
   id: string;
   orderNumber: string;
   checkoutId: string;
+  checkoutNumber: string;
   status: OrderStatus;
   storeName: string;
   storeBadge: BadgeKind | null;

@@ -43,3 +43,7 @@ export const SELLER_TABS: Array<{ key: OrderStatus | 'all'; label: string }> = [
   { key: 'refunded', label: 'Refunded' },
   { key: 'cancelled', label: 'Cancelled' },
 ];
+
+/** Page widths for the buyer order screens. They grow with the screen instead of staying a phone-width column on desktop. */
+export const ORDER_PAGE_WIDTH = 'mx-auto w-full max-w-2xl md:max-w-3xl xl:max-w-5xl 2xl:max-w-6xl';
+export const ORDER_LIST_WIDTH = 'mx-auto w-full max-w-2xl md:max-w-3xl xl:max-w-4xl';

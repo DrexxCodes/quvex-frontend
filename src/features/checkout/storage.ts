@@ -30,3 +30,45 @@ function readAll(): Array<{ checkoutId: string; token: string }> {
     return [];
   }
 }
+
+const PENDING_KEY = 'quvex.pendingPayments.v1';
+const PENDING_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+export interface PendingPayment {
+  reference: string;
+  /** Cart lines that were sent to Paystack, so only those are removed once paid (anything added later stays). */
+  lines: Array<{ productId: string; valueIds: string[] }>;
+  at: number;
+}
+
+/** Remembers a payment that was handed to Paystack, so the cart can be emptied even if the buyer never returns to our page. */
+export function savePendingPayment(p: PendingPayment): void {
+  try {
+    const all = readPendingPayments().filter((x) => x.reference !== p.reference);
+    all.unshift(p);
+    localStorage.setItem(PENDING_KEY, JSON.stringify(all.slice(0, 5)));
+  } catch {
+    // storage unavailable: the return page still clears the cart
+  }
+}
+
+export function readPendingPayments(): PendingPayment[] {
+  try {
+    const data: unknown = JSON.parse(localStorage.getItem(PENDING_KEY) ?? '[]');
+    if (!Array.isArray(data)) return [];
+    const now = Date.now();
+    return data.filter(
+      (d): d is PendingPayment => !!d && typeof d.reference === 'string' && Array.isArray(d.lines) && typeof d.at === 'number' && now - d.at < PENDING_MAX_AGE_MS,
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function clearPendingPayment(reference: string): void {
+  try {
+    localStorage.setItem(PENDING_KEY, JSON.stringify(readPendingPayments().filter((x) => x.reference !== reference)));
+  } catch {
+    // nothing to do
+  }
+}
