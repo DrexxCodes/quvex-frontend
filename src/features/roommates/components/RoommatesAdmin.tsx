@@ -7,7 +7,6 @@ import { useCallback, useState } from 'react';
 import { Sheet } from '@/components/sheet';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Field, Textarea } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { errorText, useAuthedApi } from '@/features/orders/hooks/use-api';
@@ -38,17 +37,17 @@ function ReviewQueue() {
   return (
     <>
       {done ? <p role="status" className="rounded-card bg-success-soft px-4 py-3 text-sm text-success">{done}</p> : null}
-      <Card className="p-2 sm:p-3">
+      <div>
         {list.error ? <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
-        : list.loading && !list.items.length ? <div className="space-y-3 p-2" aria-busy="true"><Skeleton className="h-16 rounded-card" /><Skeleton className="h-16 rounded-card" /></div>
+        : list.loading && !list.items.length ? <div className="space-y-3" aria-busy="true"><Skeleton className="h-16 rounded-card" /><Skeleton className="h-16 rounded-card" /></div>
         : !list.items.length ? <div className="flex flex-col items-center gap-2 py-12 text-center"><span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"><Users className="size-6" aria-hidden="true" /></span><p className="font-medium">Nothing to review</p><p className="max-w-xs text-sm text-muted-foreground">Posts appear here when roommate approvals are switched on in settings.</p></div>
-        : <ul className="divide-y divide-border/60">{list.items.map((it) => (
-          <li key={it.id}><button type="button" onClick={() => setOpen(it.id)} className="flex w-full items-center gap-4 rounded-card px-2 py-3 text-left hover:bg-muted/60">
+        : <ul className="space-y-3">{list.items.map((it) => (
+          <li key={it.id} className="rounded-card border border-border/60 bg-card shadow-card"><button type="button" onClick={() => setOpen(it.id)} className="flex w-full items-center gap-4 rounded-card px-4 py-3 text-left hover:bg-muted/60">
             <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-muted">{it.coverUrl ? <Image src={it.coverUrl} alt="" fill sizes="56px" className="object-cover" /> : null}</span>
             <span className="min-w-0 flex-1"><span className="block truncate font-medium">{it.apartmentArea}</span><span className="block truncate text-sm text-muted-foreground">{it.zone}, {it.campus} · {it.authorName}</span></span>
             {it.reports ? <Badge tone="danger">{it.reports} report{it.reports > 1 ? 's' : ''}</Badge> : null}<span className="font-semibold tabular-nums">{formatNaira(it.rentSplitKobo)}</span></button></li>))}</ul>}
         <div ref={sentinel} aria-hidden="true" />
-      </Card>
+      </div>
       <ReviewPost id={open} onClose={() => setOpen(null)} onDone={(m) => { setDone(m); setOpen(null); void list.refresh(); }} />
     </>
   );

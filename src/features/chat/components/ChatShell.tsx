@@ -1,6 +1,6 @@
 'use client';
 
-import { MessageCircle } from 'lucide-react';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Sheet } from '@/components/sheet';
@@ -124,8 +124,8 @@ function Panes({ activeId }: { activeId: string | null }) {
             <div className="w-full space-y-3 p-6" aria-busy="true"><Skeleton className="h-14" /><Skeleton className="h-40" /></div>
           )
         ) : (
-          <div className="m-auto flex max-w-xs flex-col items-center gap-3 px-6 text-center">
-            <span className="grid size-14 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"><MessageCircle className="size-7" aria-hidden="true" /></span>
+          <div className="m-auto flex max-w-sm flex-col items-center gap-3 px-6 text-center">
+            <Image src="/illustrations/begin-chat.svg" alt="" width={653} height={738} priority unoptimized className="mb-2 h-auto max-h-[38dvh] w-auto max-w-full" />
             <p className="text-lg font-bold">Your messages</p>
             <p className="text-sm text-muted-foreground">Pick a chat on the left, or tap Chat on a product, store, lodge or roommate post to start one.</p>
           </div>

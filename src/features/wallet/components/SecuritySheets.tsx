@@ -159,7 +159,7 @@ export function ChangePinSheet({ open, length, onClose, onDone }: { open: boolea
   );
 }
 
-/** Forgot PIN: answer the 3 questions and a reset link is emailed. Wrong answers count toward a lockout. */
+/** Forgot PIN: answer the 3 questions and a reset link arrives as a notification. Wrong answers count toward a lockout. */
 export function ForgotPinSheet({ open, security, onClose, onDone }: { open: boolean; security: SecurityState; onClose: () => void; onDone: (msg: string) => Promise<void> }) {
   const { run } = useAuthedApi();
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -172,7 +172,7 @@ export function ForgotPinSheet({ open, security, onClose, onDone }: { open: bool
     try {
       await run((t) => walletApi.requestReset(t, security.myQuestions.map((q) => ({ questionId: q.id, answer: (answers[q.id] ?? '').trim() }))));
       setAnswers({});
-      await onDone('Check your email for the reset link. It works once and expires in 30 minutes.');
+      await onDone('We sent the reset link to your notifications. Open it within 30 minutes. It works once.');
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -180,8 +180,8 @@ export function ForgotPinSheet({ open, security, onClose, onDone }: { open: bool
     }
   }
   return (
-    <Sheet open={open} onOpenChange={(o) => !o && !busy && onClose()} title="Forgot your PIN?" description="Answer your 3 security questions and we email you a reset link." size="sm"
-      footer={<Button className="w-full" disabled={!ready} loading={busy} onClick={() => void send()}>Email me a reset link</Button>}>
+    <Sheet open={open} onOpenChange={(o) => !o && !busy && onClose()} title="Forgot your PIN?" description="Answer your 3 security questions and we send the reset link to your notifications." size="sm"
+      footer={<Button className="w-full" disabled={!ready} loading={busy} onClick={() => void send()}>Send me a reset link</Button>}>
       <div className="space-y-4 pb-2">
         {security.resetLockedUntil ? <p role="alert" className="rounded-card bg-warning-soft px-3 py-2 text-sm text-warning">Too many wrong answers. Try again after {new Date(security.resetLockedUntil).toLocaleTimeString('en-NG', { hour: 'numeric', minute: '2-digit' })}, or ask support to unlock you.</p> : null}
         {security.myQuestions.map((q) => (
@@ -193,7 +193,7 @@ export function ForgotPinSheet({ open, security, onClose, onDone }: { open: bool
   );
 }
 
-/** The page the emailed link opens: choose the new PIN. */
+/** The page the notification link opens: choose the new PIN. */
 export function ResetPinForm({ token }: { token: string }) {
   const { run, signedIn } = useAuthedApi();
   const [length, setLength] = useState<4 | 6>(4);
@@ -212,7 +212,7 @@ export function ResetPinForm({ token }: { token: string }) {
     }
   }
   if (done) return <p className="rounded-card bg-success-soft px-4 py-3 text-success">Your PIN is changed. You can withdraw again.</p>;
-  if (!token) return <Err text="This reset link is missing its code. Open the link from your email again." />;
+  if (!token) return <Err text="This reset link is missing its code. Open the link from your notifications again." />;
   return (
     <div className="space-y-4">
       {!signedIn ? <Err text="Sign in with the same account first, then open the link again." /> : null}

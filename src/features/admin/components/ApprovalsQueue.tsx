@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useInView } from '@/hooks/use-in-view';
@@ -30,7 +29,7 @@ export function ApprovalsQueue() {
 
       {done ? <p role="status" className="rounded-card bg-success-soft px-4 py-3 text-sm text-success">{done}</p> : null}
 
-      <Card className="space-y-4 p-4 sm:p-5">
+      <div className="space-y-4">
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input aria-label="Search the queue" type="search" placeholder="Search by product or @store" className="rounded-full pl-10" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -47,10 +46,10 @@ export function ApprovalsQueue() {
             <p className="max-w-xs text-sm text-muted-foreground">{q ? 'Try a product name or a store username.' : 'Products appear here when sellers submit them and approvals are switched on.'}</p>
           </div>
         ) : (
-          <ul className="divide-y divide-border/60">
+          <ul className="space-y-3">
             {list.items.map((it) => (
-              <li key={it.id}>
-                <button type="button" onClick={() => setOpen(it.id)} className="flex w-full items-center gap-4 rounded-card px-2 py-3 text-left transition-colors hover:bg-muted/60">
+              <li key={it.id} className="rounded-card border border-border/60 bg-card shadow-card">
+                <button type="button" onClick={() => setOpen(it.id)} className="flex w-full items-center gap-4 rounded-card px-4 py-3 text-left transition-colors hover:bg-muted/60">
                   <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted text-muted-foreground">
                     {it.coverUrl ? <Image src={it.coverUrl} alt="" fill sizes="64px" className="object-cover" /> : <Package className="size-5" aria-hidden="true" />}
                   </span>
@@ -70,7 +69,7 @@ export function ApprovalsQueue() {
         )}
         <div ref={sentinel} aria-hidden="true" />
         {list.more ? <Skeleton className="h-20 w-full rounded-card" /> : null}
-      </Card>
+      </div>
 
       <ReviewSheet
         id={open}

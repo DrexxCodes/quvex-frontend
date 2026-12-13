@@ -7,6 +7,7 @@ import { SignOutButton } from '@/features/auth';
 import { AccountLink } from '@/features/auth/components/AccountLink';
 import { ProfileForm } from '@/features/auth/components/ProfileForm';
 import { getSessionContext } from '@/features/auth/server';
+import { DevicesCard } from '@/features/devices';
 
 export const metadata = { title: 'Account' };
 
@@ -65,6 +66,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </div>
         </div>
       </div>
+
+      <DevicesCard />
     </div>
   );
 }

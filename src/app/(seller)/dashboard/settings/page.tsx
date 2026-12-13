@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getSessionContext } from '@/features/auth/server';
+import { DevicesCard } from '@/features/devices';
 import { StoreAppearance } from '@/features/seller';
 
 export const metadata = { title: 'Settings' };
@@ -13,6 +14,7 @@ export default async function SettingsPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
       <StoreAppearance username={business.username} logoUrl={business.logoUrl} bannerUrl={business.bannerUrl} />
+      <DevicesCard />
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { useCallback, useState } from 'react';
 import { Sheet } from '@/components/sheet';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { Field, Input, Textarea } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -45,7 +44,7 @@ export function BusinessesAdmin({ initialStatus = '' }: { initialStatus?: Busine
   const sentinel = useInView<HTMLDivElement>(list.loadMore, list.hasMore && !list.more && !list.loading);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="mx-auto max-w-4xl space-y-5 lg:max-w-5xl xl:max-w-7xl">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Businesses</h1>
         <p className="text-sm text-muted-foreground">Suspend, ban or restore a store. A suspended seller sees a banner and cannot withdraw, but still receives orders.</p>
@@ -58,21 +57,21 @@ export function BusinessesAdmin({ initialStatus = '' }: { initialStatus?: Busine
         {FILTERS.map((f) => <Chip key={f.id || 'all'} selected={status === f.id} onClick={() => setStatus(f.id)}>{f.label}</Chip>)}
       </div>
       {done ? <p role="status" className="rounded-card bg-success-soft px-4 py-3 text-sm text-success">{done}</p> : null}
-      <Card className="p-2 sm:p-3">
+      <div>
         {list.error ? (
           <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
         ) : list.loading && !list.items.length ? (
-          <div className="space-y-3 p-2" aria-busy="true"><Skeleton className="h-16 rounded-card" /><Skeleton className="h-16 rounded-card" /></div>
+          <div className="space-y-3" aria-busy="true"><Skeleton className="h-16 rounded-card" /><Skeleton className="h-16 rounded-card" /></div>
         ) : !list.items.length ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"><Store className="size-6" aria-hidden="true" /></span>
             <p className="font-medium">No stores found</p>
           </div>
         ) : (
-          <ul className="divide-y divide-border/60">
+          <ul className="space-y-3">
             {list.items.map((b) => (
-              <li key={b.id}>
-                <button type="button" onClick={() => setOpen(b.id)} className="flex w-full items-center gap-3 rounded-card px-2 py-3 text-left hover:bg-muted/60">
+              <li key={b.id} className="rounded-card border border-border/60 bg-card shadow-card">
+                <button type="button" onClick={() => setOpen(b.id)} className="flex w-full items-center gap-3 rounded-card px-4 py-3.5 text-left hover:bg-muted/60">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{b.storeName} <span className="font-normal text-muted-foreground">@{b.username}</span></span>
                     <span className="block truncate text-sm text-muted-foreground">{b.ownerEmail ?? 'No owner email'} · joined {formatDate(b.createdAt)}</span>
@@ -85,7 +84,7 @@ export function BusinessesAdmin({ initialStatus = '' }: { initialStatus?: Busine
           </ul>
         )}
         <div ref={sentinel} aria-hidden="true" />
-      </Card>
+      </div>
       <BusinessSheet id={open} onClose={() => setOpen(null)} onDone={(m) => { setDone(m); setOpen(null); void list.refresh(); }} />
     </div>
   );

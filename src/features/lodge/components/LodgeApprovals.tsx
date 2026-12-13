@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { useCallback, useState } from 'react';
 import { Sheet } from '@/components/sheet';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Field, Textarea } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { errorText, useAuthedApi } from '@/features/orders/hooks/use-api';
@@ -31,18 +30,18 @@ export function LodgeApprovals() {
     <div className="mx-auto max-w-4xl space-y-5">
       <div><h1 className="text-2xl font-bold tracking-tight">Lodge approvals</h1><p className="text-sm text-muted-foreground">{list.loading && !list.items.length ? 'Loading...' : `${plural(list.extra?.total ?? list.items.length, 'lodge')} waiting for review`}</p></div>
       {done ? <p role="status" className="rounded-card bg-success-soft px-4 py-3 text-sm text-success">{done}</p> : null}
-      <Card className="p-2 sm:p-3">
+      <div>
         {list.error ? <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
-        : list.loading && !list.items.length ? <div className="space-y-3 p-2" aria-busy="true">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 rounded-card" />)}</div>
+        : list.loading && !list.items.length ? <div className="space-y-3" aria-busy="true">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 rounded-card" />)}</div>
         : !list.items.length ? <div className="flex flex-col items-center gap-2 py-12 text-center"><span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"><ClipboardCheck className="size-6" aria-hidden="true" /></span><p className="font-medium">All caught up</p><p className="max-w-xs text-sm text-muted-foreground">Lodges appear here when agents submit them and lodge approvals are switched on in settings.</p></div>
-        : <ul className="divide-y divide-border/60">{list.items.map((it) => (
-          <li key={it.id}><button type="button" onClick={() => setOpen(it.id)} className="flex w-full items-center gap-4 rounded-card px-2 py-3 text-left transition-colors hover:bg-muted/60">
+        : <ul className="space-y-3">{list.items.map((it) => (
+          <li key={it.id} className="rounded-card border border-border/60 bg-card shadow-card"><button type="button" onClick={() => setOpen(it.id)} className="flex w-full items-center gap-4 rounded-card px-4 py-3 text-left transition-colors hover:bg-muted/60">
             <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted text-muted-foreground">{it.coverUrl ? <Image src={it.coverUrl} alt="" fill sizes="64px" className="object-cover" /> : <BedDouble className="size-5" aria-hidden="true" />}</span>
             <span className="min-w-0 flex-1"><span className="block truncate font-medium">{it.title}</span><span className="block truncate text-sm text-muted-foreground">{it.storeName}{it.zone ? ` · ${it.zone}` : ''}</span>{it.submittedAt ? <span className="block text-xs text-muted-foreground">Submitted {formatDate(it.submittedAt, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span> : null}</span>
             <span className="font-semibold tabular-nums">{formatNaira(it.totalKobo)}</span></button></li>))}</ul>}
         <div ref={sentinel} aria-hidden="true" />
-        {list.more ? <Skeleton className="m-2 h-20 rounded-card" /> : null}
-      </Card>
+        {list.more ? <Skeleton className="mt-3 h-20 rounded-card" /> : null}
+      </div>
       <ReviewLodge id={open} onClose={() => setOpen(null)} onDone={(msg) => { setDone(msg); setOpen(null); void list.refresh(); }} />
     </div>
   );

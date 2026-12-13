@@ -1,5 +1,22 @@
 # Changelog
 
+## Feature: PIN reset by notification, devices and sessions (13 Dec 2026)
+
+- **Forgot PIN:** the sheet now says the reset link is sent to your notifications (button: "Send me a reset link"). The reset page and its messages refer to the notification link. The link opens `/dashboard/wallet/reset-pin?token=...` as before.
+- **Devices card** (new `features/devices`), on **Settings** (sellers) and **Account** (everyone):
+  - *Logged in*: every login session with browser and system ("Chrome on Windows"), IP and last active. **Sign out** on any other device, and **Sign out all others**.
+  - *Receiving your notifications*: every device with notifications on, with **Remove**. This browser is marked "This device" (found by hashing its push token with SHA-256; the token is never sent).
+  - Your own device cannot be revoked from the list; sign out is its own button.
+- Tests: `tests/devices.test.ts` (8).
+- Needs the backend changes below (`046_devices.sql` and the new `/account/*` endpoints).
+
+## Fix: bank picker duplicate keys and search (13 Dec 2026)
+
+- **Console error "two children with the same key":** Paystack lists some bank codes twice, and the picker used the code as the React key. The list is now de-duplicated by code (`uniqueBanks`), so keys are unique. Duplicates were also why the list could look wrong while typing, because React reuses or drops rows when keys clash.
+- **Search:** every typed word must appear in the name, in any order, ignoring case, accents and punctuation ("opay dig" finds OPay Digital Services). Names starting with the text come first, then names with a word starting with it. Results are capped at 30 rows so typing stays quick. New `features/wallet/lib/bank-search.ts`.
+- **List only while typing:** the bank list is hidden until the seller types. Choosing a bank closes the list and shows it as a chip with a clear button. The picker is now a proper combobox for screen readers.
+- `DaySheet` needed no change.
+
 ## Fix: seller list cards, inventory order links, PIN setup link (12 Dec 2026)
 
 **Changed**

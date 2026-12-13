@@ -5,7 +5,6 @@ import { useCallback, useState } from 'react';
 import { Sheet } from '@/components/sheet';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { Field, Textarea } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -35,17 +34,17 @@ export function VerificationQueue() {
       <div><h1 className="text-2xl font-bold tracking-tight">Verifications</h1><p className="text-sm text-muted-foreground">Check each ID against the live selfie. Photos are private and shown here for a few minutes only.</p></div>
       <div className="flex gap-2" role="tablist" aria-label="Status">{TABS.map((t) => <Chip key={t.id} role="tab" aria-selected={tab === t.id} selected={tab === t.id} onClick={() => setTab(t.id)}>{t.label}{counts[t.id] ? <span className="ml-1.5 tabular-nums opacity-70">{counts[t.id]}</span> : null}</Chip>)}</div>
       {done ? <p role="status" className="rounded-card bg-success-soft px-4 py-3 text-sm text-success">{done}</p> : null}
-      <Card className="p-2 sm:p-3">
+      <div>
         {list.error ? <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
-        : list.loading && !list.items.length ? <div className="space-y-3 p-2" aria-busy="true">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-card" />)}</div>
+        : list.loading && !list.items.length ? <div className="space-y-3" aria-busy="true">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-card" />)}</div>
         : !list.items.length ? <div className="flex flex-col items-center gap-2 py-12 text-center"><span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"><UserCheck className="size-6" aria-hidden="true" /></span><p className="font-medium">{tab === 'pending' ? 'Nobody is waiting' : 'Nothing here'}</p></div>
-        : <ul className="divide-y divide-border/60">{list.items.map((it) => (
-          <li key={it.id}><button type="button" onClick={() => setOpen(it.id)} className="flex w-full items-center gap-4 rounded-card px-2 py-3 text-left transition-colors hover:bg-muted/60">
+        : <ul className="space-y-3">{list.items.map((it) => (
+          <li key={it.id} className="rounded-card border border-border/60 bg-card shadow-card"><button type="button" onClick={() => setOpen(it.id)} className="flex w-full items-center gap-4 rounded-card px-4 py-3 text-left transition-colors hover:bg-muted/60">
             <span className="min-w-0 flex-1"><span className="block truncate font-medium">{it.name}{it.storeName ? ` · ${it.storeName}` : ''}</span><span className="block truncate text-sm text-muted-foreground">{it.email}</span><span className="block text-xs text-muted-foreground">Sent {formatDate(it.createdAt, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span></span>
             <Badge tone={it.kind === 'student' ? 'info' : it.kind === 'merchant' ? 'success' : 'purple'}>{KIND_TITLE[it.kind]}</Badge></button></li>))}</ul>}
         <div ref={sentinel} aria-hidden="true" />
-        {list.more ? <Skeleton className="m-2 h-16 rounded-card" /> : null}
-      </Card>
+        {list.more ? <Skeleton className="mt-3 h-16 rounded-card" /> : null}
+      </div>
       <Review id={open} onClose={() => setOpen(null)} onDone={(m) => { setDone(m); setOpen(null); void list.refresh(); }} />
     </div>
   );

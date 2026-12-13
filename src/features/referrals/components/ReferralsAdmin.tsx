@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Sheet } from '@/components/sheet';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { errorText, useAuthedApi } from '@/features/orders/hooks/use-api';
 import { usePaged } from '@/features/orders/hooks/use-paged';
@@ -30,21 +29,21 @@ export function ReferralsAdmin() {
         <h1 className="text-2xl font-bold tracking-tight">Referrals</h1>
         <p className="text-sm text-muted-foreground">Newest referral codes first. A referral counts once the new person confirms their email.</p>
       </div>
-      <Card className="p-2 sm:p-3">
+      <div>
         {list.error ? (
           <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
         ) : list.loading && !list.items.length ? (
-          <div className="space-y-3 p-2" aria-busy="true"><Skeleton className="h-16 rounded-card" /><Skeleton className="h-16 rounded-card" /></div>
+          <div className="space-y-3" aria-busy="true"><Skeleton className="h-16 rounded-card" /><Skeleton className="h-16 rounded-card" /></div>
         ) : !list.items.length ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"><Gift className="size-6" aria-hidden="true" /></span>
             <p className="font-medium">No referral codes yet</p>
           </div>
         ) : (
-          <ul className="divide-y divide-border/60">
+          <ul className="space-y-3">
             {list.items.map((c) => (
-              <li key={c.id}>
-                <button type="button" onClick={() => setOpenId(c.id)} className="flex w-full items-center gap-3 rounded-card px-2 py-3 text-left hover:bg-muted/60">
+              <li key={c.id} className="rounded-card border border-border/60 bg-card shadow-card">
+                <button type="button" onClick={() => setOpenId(c.id)} className="flex w-full items-center gap-3 rounded-card px-4 py-3 text-left hover:bg-muted/60">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-mono font-semibold">{c.code}</span>
                     <span className="block truncate text-sm text-muted-foreground">{c.owner.fullName ?? c.owner.email} · created {formatDate(c.createdAt)}</span>
@@ -55,9 +54,9 @@ export function ReferralsAdmin() {
             ))}
           </ul>
         )}
-        {list.more ? <Skeleton className="mx-2 mt-2 h-12 rounded-card" /> : null}
+        {list.more ? <Skeleton className="mt-3 h-12 rounded-card" /> : null}
         <div ref={sentinel} aria-hidden="true" />
-      </Card>
+      </div>
       <CodeSheet code={open} onClose={() => setOpenId(null)} />
     </div>
   );

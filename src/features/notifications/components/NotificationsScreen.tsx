@@ -96,26 +96,24 @@ export function NotificationsScreen() {
 
       {error && list.items.length ? <p role="alert" className="rounded-card bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p> : null}
 
-      <Card className="p-2 sm:p-3">
-        {list.error && !list.items.length ? (
-          <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
-        ) : list.loading && !list.items.length ? (
-          <div className="space-y-3 p-2" aria-busy="true"><Skeleton className="h-16 rounded-card" /><Skeleton className="h-16 rounded-card" /><Skeleton className="h-16 rounded-card" /></div>
-        ) : !list.items.length ? (
-          <div className="flex flex-col items-center gap-2 py-12 text-center">
-            <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"><Bell className="size-6" aria-hidden="true" /></span>
-            <p className="font-medium">{unreadOnly ? 'Nothing unread' : 'No notifications yet'}</p>
-            <p className="max-w-xs text-sm text-muted-foreground">Order updates, payouts and account notices show up here.</p>
-          </div>
-        ) : (
-          <ul className="divide-y divide-border/60">
-            {list.items.map((n) => (
-              <li key={n.id} className="flex items-start gap-1"><Row n={n} onOpen={() => void open(n)} /><button type="button" onClick={() => void remove(n)} aria-label={`Delete notification: ${n.title}`} className="tap mt-1 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-danger-soft hover:text-danger"><Trash2 className="size-4" aria-hidden="true" /></button></li>
-            ))}
-          </ul>
-        )}
-        <div ref={sentinel} aria-hidden="true" />
-      </Card>
+      {list.error && !list.items.length ? (
+        <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
+      ) : list.loading && !list.items.length ? (
+        <div className="space-y-3" aria-busy="true"><Skeleton className="h-20 rounded-card" /><Skeleton className="h-20 rounded-card" /><Skeleton className="h-20 rounded-card" /></div>
+      ) : !list.items.length ? (
+        <div className="flex flex-col items-center gap-2 py-12 text-center">
+          <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"><Bell className="size-6" aria-hidden="true" /></span>
+          <p className="font-medium">{unreadOnly ? 'Nothing unread' : 'No notifications yet'}</p>
+          <p className="max-w-xs text-sm text-muted-foreground">Order updates, payouts and account notices show up here.</p>
+        </div>
+      ) : (
+        <ul className="space-y-3">
+          {list.items.map((n) => (
+            <li key={n.id} className={cn('flex items-start gap-1 rounded-card border bg-card pr-1 shadow-card', n.read ? 'border-border/60' : 'border-primary/40')}><Row n={n} onOpen={() => void open(n)} /><button type="button" onClick={() => void remove(n)} aria-label={`Delete notification: ${n.title}`} className="tap mt-2 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-danger-soft hover:text-danger"><Trash2 className="size-4" aria-hidden="true" /></button></li>
+          ))}
+        </ul>
+      )}
+      <div ref={sentinel} aria-hidden="true" />
     </div>
   );
 }
@@ -131,7 +129,7 @@ function Row({ n, onOpen }: { n: Notification; onOpen: () => void }) {
       </span>
     </>
   );
-  const cls = 'flex min-w-0 flex-1 items-start gap-3 rounded-card px-2 py-3 text-left hover:bg-muted/60';
+  const cls = 'flex min-w-0 flex-1 items-start gap-3 rounded-card px-3 py-3.5 text-left hover:bg-muted/60';
   if (n.link?.startsWith('https://')) return <a href={n.link} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={cls}>{inner}</a>;
   return n.link ? <Link href={n.link} onClick={onOpen} className={cls}>{inner}</Link> : <button type="button" onClick={onOpen} className={cls}>{inner}</button>;
 }

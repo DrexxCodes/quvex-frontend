@@ -17,10 +17,12 @@ export interface DatePickerProps {
   placeholder?: string;
   disabled?: boolean;
   invalid?: boolean;
+  /** Extra classes for the field button, e.g. `h-12` to line up with text inputs. */
+  className?: string;
 }
 
 /** Our own date picker (no native input): a field that opens a month sheet. Works in `YYYY-MM-DD` strings so no time zone can move the day. */
-export function DatePicker({ value, onChange, label, min, max, placeholder = 'Pick a date', disabled, invalid }: DatePickerProps) {
+export function DatePicker({ value, onChange, label, min, max, placeholder = 'Pick a date', disabled, invalid, className }: DatePickerProps) {
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() => monthOf(value || lagosDay(new Date())));
   const id = useId();
@@ -44,6 +46,7 @@ export function DatePicker({ value, onChange, label, min, max, placeholder = 'Pi
         className={cn(
           'flex h-11 w-full items-center justify-between gap-2 rounded-card bg-input px-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
           invalid && 'ring-2 ring-danger',
+          className,
         )}
       >
         <span className={value ? '' : 'text-muted-foreground'}>{value ? dayLabel(value) : placeholder}</span>

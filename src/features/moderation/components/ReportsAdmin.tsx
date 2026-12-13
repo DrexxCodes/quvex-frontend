@@ -5,7 +5,6 @@ import { useCallback, useState } from 'react';
 import { Sheet } from '@/components/sheet';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { Field, Textarea } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -42,20 +41,20 @@ export function ReportsAdmin() {
       <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Status">{STATUSES.map((s) => <Chip key={s.id} selected={status === s.id} onClick={() => setStatus(s.id)}>{s.label}</Chip>)}</div>
       <div className="flex gap-2 overflow-x-auto" role="group" aria-label="What was reported">{TARGETS.map((s) => <Chip key={s.id || 'all'} selected={target === s.id} onClick={() => setTarget(s.id)}>{s.label}</Chip>)}</div>
       {done ? <p role="status" className="rounded-card bg-success-soft px-4 py-3 text-sm text-success">{done}</p> : null}
-      <Card className="p-2 sm:p-3">
+      <div>
         {list.error ? (
           <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
         ) : list.loading && !list.items.length ? (
-          <div className="space-y-3 p-2" aria-busy="true"><Skeleton className="h-20 rounded-card" /><Skeleton className="h-20 rounded-card" /></div>
+          <div className="space-y-3" aria-busy="true"><Skeleton className="h-20 rounded-card" /><Skeleton className="h-20 rounded-card" /></div>
         ) : !list.items.length ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"><Flag className="size-6" aria-hidden="true" /></span>
             <p className="font-medium">{status === 'open' ? 'No open reports' : 'Nothing here'}</p>
           </div>
         ) : (
-          <ul className="divide-y divide-border/60">
+          <ul className="space-y-3">
             {list.items.map((r) => (
-              <li key={r.id} className="space-y-2 px-2 py-3">
+              <li key={r.id} className="space-y-2 px-4 py-3 rounded-card border border-border/60 bg-card shadow-card">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="danger">{REASON_LABEL[r.reason] ?? r.reason}</Badge>
                   <Badge tone="neutral">{TARGET_LABEL[r.targetType]}</Badge>
@@ -82,7 +81,7 @@ export function ReportsAdmin() {
           </ul>
         )}
         <div ref={sentinel} aria-hidden="true" />
-      </Card>
+      </div>
       <EvidenceSheet reportId={evidence} onClose={() => setEvidence(null)} />
       <HandleSheet acting={acting} onClose={() => setActing(null)} onDone={(m) => { setDone(m); setActing(null); void list.refresh(); }} />
     </div>

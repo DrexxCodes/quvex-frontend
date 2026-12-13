@@ -163,7 +163,7 @@ export function AdminRefunds() {
     <div className="mx-auto max-w-4xl space-y-5">
       <div><h1 className="text-2xl font-bold tracking-tight">Refunds</h1><p className="text-sm text-muted-foreground">Escalated requests and refunds that failed to start wait here for you.</p></div>
       {done ? <p role="status" className="rounded-card bg-success-soft px-4 py-3 text-sm text-success">{done}</p> : null}
-      <Card className="space-y-4 p-4 sm:p-5">
+      <div className="space-y-4">
         <div role="group" aria-label="Queue" className="flex gap-2 overflow-x-auto">{QUEUES.map((q) => <Chip key={q.key} selected={queue === q.key} onClick={() => setQueue(q.key)}>{q.label}</Chip>)}</div>
         {list.error ? (
           <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
@@ -172,10 +172,10 @@ export function AdminRefunds() {
         ) : !list.items.length ? (
           <p className="py-12 text-center text-sm text-muted-foreground">{queue === 'needs_decision' ? 'All caught up. Nothing needs a decision.' : 'Nothing here.'}</p>
         ) : (
-          <ul className="divide-y divide-border/60">
+          <ul className="space-y-3">
             {list.items.map((r) => (
-              <li key={r.id}>
-                <button type="button" onClick={() => setOpen(r)} className="flex w-full items-center gap-3 rounded-card px-2 py-3 text-left hover:bg-muted/60">
+              <li key={r.id} className="rounded-card border border-border/60 bg-card shadow-card">
+                <button type="button" onClick={() => setOpen(r)} className="flex w-full items-center gap-3 rounded-card px-4 py-3 text-left hover:bg-muted/60">
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2"><span className="font-mono text-xs font-semibold">{r.orderNumber}</span><RefundStatusBadge status={r.status} /></span>
                     <span className="block truncate text-sm">{r.reason}</span>
@@ -189,7 +189,7 @@ export function AdminRefunds() {
         )}
         <div ref={sentinel} aria-hidden="true" />
         {list.more ? <Skeleton className="h-16 rounded-card" /> : null}
-      </Card>
+      </div>
       <DirectRefund onDone={finished} />
       <DecisionSheet refund={open} onClose={() => setOpen(null)} onDone={finished} />
     </div>
