@@ -1,5 +1,43 @@
 # Changelog
 
+## Fix: seller list cards, inventory order links, PIN setup link (12 Dec 2026)
+
+**Changed**
+- Seller Orders, Lodges and Lodge bookings: the one big backdrop around the whole list is gone. Search and tabs sit on the page, and every order, lodge or booking has its own card. (`BookingsList` is shared, so the buyer and admin booking lists get the same cards.)
+
+**Added**
+- Inventory stock history: a sale note ("Sold in order QV-XXXX") now links each order number to that order. It opens `/dashboard/orders?open=QV-XXXX`, which opens the order's sheet (the seller order view is a sheet, not a separate page). The number is looked up through the existing order search, then the param is dropped so closing the sheet does not reopen it. No backend change. New: `inventory/lib/order-refs.ts`, `orders/hooks/use-open-from-link.ts`.
+- Wallet day sheet: when the PIN is not set, "transaction PIN and security questions" in the blocked message is a link that closes the sheet and opens the PIN setup sheet.
+
+**Notes**
+- The orders page is wrapped in `Suspense` because it now reads the query string.
+
+## Feature: admin Users page, faster "Turn on" (12 Dec 2026)
+
+**Added**
+- `/admin/users` (scope `users.view`): search by email, then identity header with the account actions (switch off / on with a reason, send password reset; each confirms in place, no pop-ups), and a plain card grid: profile, store, referrals, then notification devices beside the withdrawals (10 at a time, "Load more"). One column on phones, three on `lg`.
+- `/auth/confirm` route: swaps the one-time token in an admin-sent reset link for a session, then opens the reset page. Only recovery links are accepted.
+
+**Changed**
+- Turning notifications on only waits for the browser's permission prompt. The switch flips at once; creating the token and registering it happen in the background (a failure turns the switch back off and shows the reason). `lib/registration.ts` skips re-registering the same token for the same person within 12 hours.
+- Tests: device label and registration throttle.
+
+## Fix + feature: working web push, admin notifications page, delete and cache in the list (12 Dec 2026)
+
+**Fixed**
+- `public/firebase-messaging-sw.js` rewritten without CDN scripts: it shows the push itself and opens the link. Before, the Firebase SDK's own click handler ran first and stopped ours, so taps did nothing on http or without an https link; it also depended on a pinned gstatic version differing from the installed `firebase` package. A new worker replaces the old one at once.
+- Registration uses one plain worker URL with `updateViaCache: 'none'`.
+
+**Added**
+- `/admin/notifications` (scope `notifications.view`; sending needs `notifications.send`): push status card, compose form (one person by email, buyers, sellers, admins, everyone; title, message; link = nothing, a page picked from a list, or an https address; optional "also add to inbox"; a confirm step) and send history.
+- Notification list: delete one (trash button) and "Delete read" (with confirm). External links open in a new tab.
+- **Cache**: the first 20 notifications are saved on the device per person (1 day) and shown at once, then replaced by the server's answer; only 20 load at first, 20 more on scroll. The copy is cleared on sign-out. `hooks/use-notifications.ts`, `lib/cache.ts`.
+- `lib/pages.ts` (page picker, link builder), `tests/notifications.test.ts` (13 tests, including the service worker in a sandbox).
+
+**Notes**
+- Pushes shown while the site is open also appear as a system notification.
+- iOS only supports web push for the site added to the Home Screen.
+
 ## Change: home page, recent products and horizontal categories (11 Dec 2026)
 
 **Added**

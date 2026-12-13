@@ -13,7 +13,7 @@ export default async function HomePage() {
       <section aria-label="Search" className="space-y-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Shop trusted sellers</h1>
-          <p className="mt-1 text-muted-foreground">One cart, many stores, every seller checked.</p>
+          <p className="mt-1 text-muted-foreground">Quality · Verified · Exchange</p>
         </div>
         <form action="/search" role="search" className="flex items-center gap-2 rounded-full bg-card p-2 shadow-card">
           <label htmlFor="home-q" className="sr-only">Search products</label>
@@ -39,8 +39,8 @@ export default async function HomePage() {
         <span aria-hidden="true" className="absolute -bottom-24 right-24 size-56 rounded-full bg-emerald-300/10 blur-2xl" />
         <div className="relative">
           <p className="text-sm font-medium text-emerald-300">Quality · Verified · Exchange</p>
-          <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">A marketplace you can trust, built for Nigeria.</h2>
-          <p className="mt-4 max-w-xl text-base text-slate-300">Browse by category, filter inside it, and shop sellers you can check.</p>
+          <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">A marketplace you can trust, built for all.</h2>
+          <p className="mt-4 max-w-xl text-base text-slate-300">Browse by category, filter inside it, and shop sellers you can check, check for lodges or roommate spaces</p>
           <Link href="/categories" className="tap mt-8 inline-flex items-center gap-2 rounded-full bg-emerald-400 px-6 text-sm font-semibold text-[#04281d] hover:bg-emerald-300">
             Browse categories <ArrowRight className="size-4" aria-hidden="true" />
           </Link>

@@ -13,12 +13,13 @@ import { errorText, useAuthedApi } from '@/features/orders/hooks/use-api';
 import { usePaged } from '@/features/orders/hooks/use-paged';
 import { useInView } from '@/hooks/use-in-view';
 import { formatDate } from '@/lib/format';
+import { EvidenceSheet } from '@/features/chat';
 import { moderationApi } from '../api';
 import { REASON_LABEL, TARGET_LABEL } from '../constants';
 import type { ReportRow, TargetType } from '../types';
 
 const STATUSES = [{ id: 'open', label: 'Open' }, { id: 'actioned', label: 'Actioned' }, { id: 'dismissed', label: 'Dismissed' }] as const;
-const TARGETS: Array<{ id: TargetType | ''; label: string }> = [{ id: '', label: 'Everything' }, { id: 'product', label: 'Products' }, { id: 'lodge', label: 'Lodges' }, { id: 'roommate_post', label: 'Roommate posts' }, { id: 'seller', label: 'Stores' }];
+const TARGETS: Array<{ id: TargetType | ''; label: string }> = [{ id: '', label: 'Everything' }, { id: 'product', label: 'Products' }, { id: 'lodge', label: 'Lodges' }, { id: 'roommate_post', label: 'Roommate posts' }, { id: 'seller', label: 'Stores' }, { id: 'chat_user', label: 'Chat users' }, { id: 'chat_room', label: 'Chat rooms' }];
 
 /** One queue for every report. Dismiss, or take the thing down with a reason its owner will read. Acting closes every open report on the same item. */
 export function ReportsAdmin() {
@@ -27,6 +28,7 @@ export function ReportsAdmin() {
   const [target, setTarget] = useState<TargetType | ''>('');
   const [acting, setActing] = useState<{ r: ReportRow; action: 'dismiss' | 'takedown' } | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [evidence, setEvidence] = useState<string | null>(null);
   const load = useCallback((cursor: string | null) => run((t) => moderationApi.reports(t, { status, targetType: target, cursor })), [run, status, target]);
   const list = usePaged<ReportRow>(load, `${status}|${target}`, signedIn);
   const sentinel = useInView<HTMLDivElement>(list.loadMore, list.hasMore && !list.more && !list.loading);
@@ -67,18 +69,21 @@ export function ReportsAdmin() {
                 {r.status === 'open' ? (
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" variant="outline" onClick={() => setActing({ r, action: 'dismiss' })}>Dismiss</Button>
-                    {r.targetType === 'seller'
+                    {r.targetType === 'seller' || r.targetType === 'chat_user'
                       ? <Button size="sm" variant="outline" onClick={() => setActing({ r, action: 'takedown' })}>Mark as actioned</Button>
                       : <Button size="sm" variant="danger" disabled={!r.targetLabel} onClick={() => setActing({ r, action: 'takedown' })}>Take down</Button>}
                     {r.targetType === 'seller' ? <a href="/admin/businesses" className="tap inline-flex items-center px-2 text-sm font-medium text-primary underline">Go to Businesses</a> : null}
+                    {r.targetType === 'chat_user' ? <a href="/admin/users" className="tap inline-flex items-center px-2 text-sm font-medium text-primary underline">Go to Users</a> : null}
                   </div>
                 ) : null}
+                {r.targetType === 'chat_user' || r.targetType === 'chat_room' ? <Button size="sm" variant="soft" onClick={() => setEvidence(r.id)}>View chat</Button> : null}
               </li>
             ))}
           </ul>
         )}
         <div ref={sentinel} aria-hidden="true" />
       </Card>
+      <EvidenceSheet reportId={evidence} onClose={() => setEvidence(null)} />
       <HandleSheet acting={acting} onClose={() => setActing(null)} onDone={(m) => { setDone(m); setActing(null); void list.refresh(); }} />
     </div>
   );
@@ -95,7 +100,7 @@ function HandleSheet({ acting, onClose, onDone }: { acting: { r: ReportRow; acti
 
   const r = acting?.r;
   const take = acting?.action === 'takedown';
-  const store = r?.targetType === 'seller';
+  const store = r?.targetType === 'seller' || r?.targetType === 'chat_user';
   async function submit() {
     if (!acting) return;
     if (take && !store && note.trim().length < 3) return setError('Give a reason (at least 3 characters). The owner reads it.');
@@ -110,7 +115,7 @@ function HandleSheet({ acting, onClose, onDone }: { acting: { r: ReportRow; acti
       footer={<div className="flex gap-3"><Button variant="outline" className="flex-1" disabled={busy} onClick={onClose}>Cancel</Button><Button variant={take && !store ? 'danger' : 'primary'} className="flex-1" loading={busy} onClick={() => void submit()}>{!take ? 'Dismiss' : store ? 'Mark actioned' : 'Take down'}</Button></div>}>
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          {!take ? 'Nothing is changed. Every open report on this item is closed.' : store ? 'This only closes the reports. To suspend or ban the store, use Businesses.' : 'It is hidden from shoppers at once and its owner is told why. Every open report on this item is closed.'}
+          {!take ? 'Nothing is changed. Every open report on this item is closed.' : store ? 'This only closes the reports. To act on the store or person, use Businesses or Users.' : 'It is hidden from shoppers at once and its owner is told why. Every open report on this item is closed.'}
         </p>
         <Field label={take && !store ? 'Reason (the owner sees this)' : 'Note (optional)'}>{(a) => <Textarea id={a.id} rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
         {error ? <p role="alert" className="rounded-card bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p> : null}

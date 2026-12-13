@@ -23,6 +23,7 @@ import { BookingSheet } from './BookingSheet';
 import { EscrowExplainer } from './EscrowExplainer';
 import { Gallery } from './Gallery';
 import { PriceBreakdown } from './PriceBreakdown';
+import { StartChatButton } from '@/features/chat';
 
 /** One lodge. Photos and facts on the left, the price and the Book button on the right (a sticky bar on phones). */
 export function LodgePage({ slug }: { slug: string }) {
@@ -84,6 +85,7 @@ export function LodgePage({ slug }: { slug: string }) {
             <Link href={`/seller/@${lodge.agentInfo.username}`} className="tap text-sm font-medium text-primary">View store</Link>
             <ReportButton targetType="lodge" targetId={lodge.id} />
           </Card>
+          {!unavailable ? <StartChatButton target={{ type: 'lodge', id: lodge.id }} label="Chat with the agent" className="w-full" /> : null}
           {!unavailable ? <ContactBox lodge={lodge} /> : null}
           <p className="flex items-start gap-2 text-xs text-muted-foreground"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />You can talk to the agent first. To be protected, pay only through Quvex escrow.</p>
         </div>

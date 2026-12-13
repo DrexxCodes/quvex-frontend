@@ -12,6 +12,7 @@ import { sellerOrdersApi } from '../api';
 import { OrderRow } from '../components/OrderCard';
 import { SELLER_TABS } from '../constants';
 import { useAuthedApi } from '../hooks/use-api';
+import { useOpenFromLink } from '../hooks/use-open-from-link';
 import { usePaged } from '../hooks/use-paged';
 import type { OrderSummary } from '../types';
 import { SellerOrderSheet } from './SellerOrderSheet';
@@ -22,6 +23,7 @@ export function SellerOrders() {
   const [tab, setTab] = useState<string>('all');
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(null);
+  useOpenFromLink(run, signedIn, setOpen);
   const list = usePaged<OrderSummary, { counts: Record<string, number> }>((cursor) => run((t) => sellerOrdersApi.list(t, { status: tab, q, cursor })), `${tab}|${q}`, signedIn);
   const sentinel = useInView<HTMLDivElement>(list.loadMore, list.hasMore);
   const counts = list.extra?.counts ?? {};
@@ -33,7 +35,7 @@ export function SellerOrders() {
         <h1 className="text-2xl font-bold tracking-tight">Orders</h1>
         <p className="text-sm text-muted-foreground">{counts.paid ? `${counts.paid} new ${counts.paid === 1 ? 'order is' : 'orders are'} waiting for you.` : 'Move each order along so buyers can follow it.'}</p>
       </div>
-      <Card className="space-y-4 p-4 sm:p-5">
+      <div className="space-y-4">
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input aria-label="Search orders" type="search" placeholder="Order number, buyer name or email" className="rounded-full pl-10" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -55,11 +57,11 @@ export function SellerOrders() {
             <p className="max-w-xs text-sm text-muted-foreground">{q || tab !== 'all' ? 'Try another tab or search.' : 'When someone buys from your store, the order shows up here.'}</p>
           </div>
         ) : (
-          <ul className="divide-y divide-border/60">{list.items.map((o) => <li key={o.id}><OrderRow order={o} seller onOpen={() => setOpen(o.id)} /></li>)}</ul>
+          <ul className="space-y-3">{list.items.map((o) => <li key={o.id}><Card className="p-1.5 sm:p-2"><OrderRow order={o} seller onOpen={() => setOpen(o.id)} /></Card></li>)}</ul>
         )}
         <div ref={sentinel} aria-hidden="true" />
         {list.more ? <Skeleton className="h-16 rounded-card" /> : null}
-      </Card>
+      </div>
       <SellerOrderSheet id={open} onClose={() => setOpen(null)} onChanged={() => void list.refresh()} />
     </div>
   );

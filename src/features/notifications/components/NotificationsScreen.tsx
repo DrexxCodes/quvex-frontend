@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, BellOff, BellRing, CheckCheck } from 'lucide-react';
+import { Bell, BellOff, BellRing, CheckCheck, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -8,11 +8,11 @@ import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { errorText, useAuthedApi } from '@/features/orders/hooks/use-api';
-import { usePaged } from '@/features/orders/hooks/use-paged';
 import { useInView } from '@/hooks/use-in-view';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/format';
 import { notificationsApi } from '../api';
+import { useNotifications } from '../hooks/use-notifications';
 import { usePush } from '../hooks/use-push';
 import { useUnread } from '../hooks/use-unread';
 import type { Notification } from '../types';
@@ -21,19 +21,22 @@ import type { Notification } from '../types';
 export function NotificationsScreen() {
   const { run, signedIn, ready } = useAuthedApi();
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const load = useCallback((cursor: string | null) => run((t) => notificationsApi.list(t, cursor, unreadOnly)), [run, unreadOnly]);
-  const list = usePaged<Notification, { unread: number }>(load, unreadOnly ? 'unread' : 'all', signedIn);
-  const { refresh } = list;
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const list = useNotifications(unreadOnly);
+  const { refresh, markRead, setError } = list;
   const { unread, setUnread } = useUnread(useCallback(() => void refresh(), [refresh]));
   const sentinel = useInView<HTMLDivElement>(list.loadMore, list.hasMore && !list.more && !list.loading);
+  const error = list.error;
+  const hasRead = list.items.some((n) => n.read);
 
   async function markAll() {
     setError(null);
     try {
       await run((t) => notificationsApi.markRead(t, { all: true }));
       setUnread(0);
-      await list.refresh();
+      markRead('all');
+      if (unreadOnly) await refresh();
     } catch (e) {
       setError(errorText(e));
     }
@@ -41,7 +44,18 @@ export function NotificationsScreen() {
   async function open(n: Notification) {
     if (n.read) return;
     setUnread((u) => Math.max(0, u - 1));
+    markRead([n.id]);
     run((t) => notificationsApi.markRead(t, { ids: [n.id] })).catch(() => undefined);
+  }
+  async function remove(n: Notification) {
+    if (!n.read) setUnread((u) => Math.max(0, u - 1));
+    await list.remove(n.id);
+  }
+  async function clearRead() {
+    setClearing(true);
+    await list.removeRead();
+    setClearing(false);
+    setConfirmClear(false);
   }
 
   if (ready && !signedIn) {
@@ -60,7 +74,17 @@ export function NotificationsScreen() {
           <h1 className="text-2xl font-bold tracking-tight">Notifications</h1>
           <p className="text-sm text-muted-foreground">{unread ? `${unread} unread` : 'You are all caught up'}</p>
         </div>
-        <Button variant="outline" size="sm" disabled={!unread} onClick={() => void markAll()}><CheckCheck className="size-4" aria-hidden="true" />Mark all read</Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="outline" size="sm" disabled={!unread} onClick={() => void markAll()}><CheckCheck className="size-4" aria-hidden="true" />Mark all read</Button>
+          {confirmClear ? (
+            <>
+              <Button variant="danger" size="sm" loading={clearing} onClick={() => void clearRead()}>Delete all read</Button>
+              <Button variant="ghost" size="sm" disabled={clearing} onClick={() => setConfirmClear(false)}>Cancel</Button>
+            </>
+          ) : (
+            <Button variant="outline" size="sm" disabled={!hasRead} onClick={() => setConfirmClear(true)}><Trash2 className="size-4" aria-hidden="true" />Delete read</Button>
+          )}
+        </div>
       </div>
 
       <PushCard />
@@ -70,10 +94,10 @@ export function NotificationsScreen() {
         <Chip selected={unreadOnly} onClick={() => setUnreadOnly(true)}>Unread</Chip>
       </div>
 
-      {error ? <p role="alert" className="rounded-card bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p> : null}
+      {error && list.items.length ? <p role="alert" className="rounded-card bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p> : null}
 
       <Card className="p-2 sm:p-3">
-        {list.error ? (
+        {list.error && !list.items.length ? (
           <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
         ) : list.loading && !list.items.length ? (
           <div className="space-y-3 p-2" aria-busy="true"><Skeleton className="h-16 rounded-card" /><Skeleton className="h-16 rounded-card" /><Skeleton className="h-16 rounded-card" /></div>
@@ -86,7 +110,7 @@ export function NotificationsScreen() {
         ) : (
           <ul className="divide-y divide-border/60">
             {list.items.map((n) => (
-              <li key={n.id}><Row n={n} onOpen={() => void open(n)} /></li>
+              <li key={n.id} className="flex items-start gap-1"><Row n={n} onOpen={() => void open(n)} /><button type="button" onClick={() => void remove(n)} aria-label={`Delete notification: ${n.title}`} className="tap mt-1 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-danger-soft hover:text-danger"><Trash2 className="size-4" aria-hidden="true" /></button></li>
             ))}
           </ul>
         )}
@@ -107,7 +131,8 @@ function Row({ n, onOpen }: { n: Notification; onOpen: () => void }) {
       </span>
     </>
   );
-  const cls = 'flex w-full items-start gap-3 rounded-card px-2 py-3 text-left hover:bg-muted/60';
+  const cls = 'flex min-w-0 flex-1 items-start gap-3 rounded-card px-2 py-3 text-left hover:bg-muted/60';
+  if (n.link?.startsWith('https://')) return <a href={n.link} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={cls}>{inner}</a>;
   return n.link ? <Link href={n.link} onClick={onOpen} className={cls}>{inner}</Link> : <button type="button" onClick={onOpen} className={cls}>{inner}</button>;
 }
 

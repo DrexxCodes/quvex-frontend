@@ -4,7 +4,7 @@ import type { BusinessKind, Role } from './types';
 export const HOME_FOR_ROLE: Record<Role, string> = { user: '/', seller: '/dashboard', admin: '/admin' };
 
 /** Path prefixes that need a session. */
-export const PROTECTED_PREFIXES = ['/account', '/orders', '/dashboard', '/admin'] as const;
+export const PROTECTED_PREFIXES = ['/account', '/orders', '/chat', '/dashboard', '/admin'] as const;
 
 /** Pages a signed-in person has no reason to see. /reset-password is deliberately not here (it needs the recovery session). */
 export const GUEST_ONLY_PATHS = ['/login', '/signup', '/forgot-password'] as const;

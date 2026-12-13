@@ -16,6 +16,7 @@ import { formatNaira } from '@/lib/format';
 import { RichText } from '../components/RichText';
 import { isBuyable, maxQuantity, missingGroups, selectedValueIds, unitPriceKobo } from './selection';
 import type { ProductDetail, Selection } from './types';
+import { StartChatButton } from '@/features/chat';
 
 function Gallery({ p }: { p: ProductDetail }) {
   const images = useMemo(() => {
@@ -99,7 +100,7 @@ export function ProductPage({ product: p }: { product: ProductDetail }) {
           </div>
 
           <SellerCard seller={p.seller} />
-          <div><ReportButton targetType="product" targetId={p.id} label="Report this product" /></div>
+          <div className="flex flex-wrap items-center gap-3"><StartChatButton target={{ type: 'product', id: p.id }} label="Chat with seller" /><ReportButton targetType="product" targetId={p.id} label="Report this product" /></div>
 
           {p.groups.map((g) => {
             const invalid = warn && g.required && !sel[g.id];

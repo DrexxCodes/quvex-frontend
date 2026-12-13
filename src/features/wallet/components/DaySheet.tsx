@@ -14,7 +14,7 @@ import { formatNaira } from '@/lib/format';
 import { errorText, useAuthedApi } from '@/features/orders';
 import { walletApi } from '../api';
 import { DAY_STATE, WITHDRAWAL_STATUS } from '../constants';
-import type { Bank, BankAccount, DayDetail, Resolved, WalletSummary } from '../types';
+import type { Bank, BankAccount, Block, DayDetail, Resolved, WalletSummary } from '../types';
 import { BankPicker } from './BankPicker';
 import { PinPad } from './PinPad';
 
@@ -23,6 +23,21 @@ const Row = ({ k, v, strong }: { k: string; v: string; strong?: boolean }) => (
 );
 
 type Step = 'day' | 'bank' | 'pin' | 'done';
+
+const PIN_LINK_TEXT = 'transaction PIN and security questions';
+
+/** The reason a day cannot be withdrawn. When the PIN is not set, the words naming it open the setup sheet. */
+function BlockedMessage({ block, onSetup }: { block: Block; onSetup: () => void }) {
+  const at = block.code === 'pin_not_set' ? block.message.indexOf(PIN_LINK_TEXT) : -1;
+  if (at < 0) return <>{block.message}</>;
+  return (
+    <span>
+      {block.message.slice(0, at)}
+      <button type="button" onClick={onSetup} className="font-medium text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{PIN_LINK_TEXT}</button>
+      {block.message.slice(at + PIN_LINK_TEXT.length)}
+    </span>
+  );
+}
 
 /** One sale day: what it earned, why it can or cannot be withdrawn, and the whole withdraw flow (bank, PIN, confirmation). */
 export function DaySheet({ day, summary, onClose, onChanged, onSetup }: { day: string | null; summary: WalletSummary | null; onClose: () => void; onChanged: () => void; onSetup: () => void }) {
@@ -112,7 +127,7 @@ export function DaySheet({ day, summary, onClose, onChanged, onSetup }: { day: s
   return (
     <Sheet open={Boolean(day)} onOpenChange={(o) => !o && !busy && onClose()} title={day ? dayLabel(day, true) : ''} size="md"
       footer={step === 'day' && detail ? (
-        canWithdraw ? <Button className="w-full" onClick={() => void startWithdraw()}>Withdraw {formatNaira(p!.receiveKobo)}</Button> : detail.blocked ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Lock className="size-4" aria-hidden />{detail.blocked.message}</p> : undefined
+        canWithdraw ? <Button className="w-full" onClick={() => void startWithdraw()}>Withdraw {formatNaira(p!.receiveKobo)}</Button> : detail.blocked ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Lock className="size-4 shrink-0" aria-hidden /><BlockedMessage block={detail.blocked} onSetup={onSetup} /></p> : undefined
       ) : step === 'bank' ? <Button className="w-full" disabled={!resolved} onClick={() => { setPin(''); setStep('pin'); }}>Continue</Button> : step === 'done' ? <Button className="w-full" onClick={onClose}>Done</Button> : undefined}>
       <div className="space-y-4 pb-2">
         {loadError ? <p role="alert" className="rounded-card bg-danger-soft px-3 py-2 text-sm text-danger">{loadError}</p> : null}

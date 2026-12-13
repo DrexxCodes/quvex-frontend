@@ -1,7 +1,8 @@
 'use client';
 
 import { History, Minus, Plus } from 'lucide-react';
-import { useState } from 'react';
+import Link from 'next/link';
+import { Fragment, useState } from 'react';
 import { Sheet } from '@/components/sheet/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -10,7 +11,23 @@ import { formatDate } from '@/lib/format';
 import { inventoryApi } from '../api';
 import { MOVEMENT_LABEL } from '../constants';
 import { buildUpdates, linesOf } from '../lib/lines';
+import { parseSaleNote, sellerOrderHref } from '../lib/order-refs';
 import type { InventoryItem, Movement } from '../types';
+
+/** The movement note; a sale note links each order number to that order. */
+function NoteText({ note }: { note: string | null }) {
+  if (!note) return null;
+  const sale = parseSaleNote(note);
+  if (!sale) return <>{` · ${note}`}</>;
+  return (
+    <>
+      {` · ${sale.prefix} `}
+      {sale.orders.map((n, i) => (
+        <Fragment key={n}>{i ? ', ' : ''}<Link href={sellerOrderHref(n)} className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{n}</Link></Fragment>
+      ))}
+    </>
+  );
+}
 
 function History_({ productId }: { productId: string }) {
   const { run, signedIn } = useAuthedApi();
@@ -28,7 +45,7 @@ function History_({ productId }: { productId: string }) {
           <li key={m.id} className="flex items-center justify-between gap-3 py-2 text-sm">
             <span className="min-w-0">
               <span className="block truncate font-medium">{MOVEMENT_LABEL[m.kind]}{m.variationLabel ? ` · ${m.variationLabel}` : ''}</span>
-              <span className="block truncate text-xs text-muted-foreground">{formatDate(m.createdAt, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}{m.note ? ` · ${m.note}` : ''}</span>
+              <span className="block truncate text-xs text-muted-foreground">{formatDate(m.createdAt, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}<NoteText note={m.note} /></span>
             </span>
             <span className="shrink-0 text-right"><span className={m.delta < 0 ? 'font-semibold text-danger' : 'font-semibold text-success'}>{m.delta > 0 ? `+${m.delta}` : m.delta}</span><span className="block text-xs text-muted-foreground">now {m.quantityAfter}</span></span>
           </li>

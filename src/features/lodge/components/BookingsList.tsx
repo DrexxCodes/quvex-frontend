@@ -63,7 +63,7 @@ export function BookingsList({ mode, hrefBase }: { mode: BookingsMode; hrefBase:
         <div className="relative"><Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input aria-label="Search bookings" type="search" placeholder="Search by LG- number or student email" className="rounded-full pl-10" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       ) : null}
 
-      <Card className="p-2 sm:p-3">
+      <div>
         {list.error ? (
           <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
         ) : list.loading && !list.items.length ? (
@@ -71,10 +71,11 @@ export function BookingsList({ mode, hrefBase }: { mode: BookingsMode; hrefBase:
         ) : !list.items.length ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center"><span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"><ReceiptText className="size-6" aria-hidden="true" /></span><p className="max-w-xs text-sm text-muted-foreground">{c.empty}</p>{mode === 'buyer' ? <Link href="/lodges" className="tap font-medium text-primary">Browse lodges</Link> : null}</div>
         ) : (
-          <ul className="divide-y divide-border/60">
+          <ul className="space-y-3">
             {list.items.map((b) => (
               <li key={b.id}>
-                <Link href={`${hrefBase}/${b.id}`} className="flex items-center gap-4 rounded-card px-2 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card className="p-0 transition-colors hover:bg-muted/60">
+                <Link href={`${hrefBase}/${b.id}`} className="flex items-center gap-4 rounded-panel px-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-muted">{b.coverUrl ? <Image src={b.coverUrl} alt="" fill sizes="64px" className="object-cover" /> : null}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{b.title}</span>
@@ -83,13 +84,14 @@ export function BookingsList({ mode, hrefBase }: { mode: BookingsMode; hrefBase:
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1"><span className="font-semibold tabular-nums">{formatNaira(b.totalKobo)}</span><EscrowBadge status={b.status} />{b.refundStatus === 'failed' ? <Badge tone="danger">Refund failed</Badge> : null}</span>
                 </Link>
+                </Card>
               </li>
             ))}
           </ul>
         )}
         <div ref={sentinel} aria-hidden="true" />
-        {list.more ? <Skeleton className="m-2 h-20 rounded-card" /> : null}
-      </Card>
+        {list.more ? <Skeleton className="mt-3 h-20 rounded-card" /> : null}
+      </div>
     </div>
   );
 }

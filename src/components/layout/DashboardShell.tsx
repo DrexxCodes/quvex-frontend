@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { ADMIN_SECTIONS, SELLER_SECTIONS } from '@/constants/nav';
 import type { NavSection } from '@/constants/nav';
 import { SignOutButton } from '@/features/auth';
+import { ChatBell } from '@/features/chat';
 import { NotificationBell } from '@/features/notifications';
 import { cn } from '@/lib/cn';
 import { Logo } from './Logo';
@@ -219,6 +220,7 @@ export function DashboardShell({ title, navKey, user, store = null, scopes, bann
               <Greeting name={user.name} />
               <div className="ml-auto flex items-center gap-2">
                 <ThemeToggle />
+                {navKey !== 'admin' ? <ChatBell /> : null}
                 <NotificationBell />
                 <Link href="/account" className="tap hidden items-center gap-3 rounded-full bg-card py-1.5 pl-1.5 pr-4 shadow-card sm:flex" aria-label="Your account">
                   <Avatar seed={user.email} size={36} />

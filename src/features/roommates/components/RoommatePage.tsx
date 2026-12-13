@@ -18,6 +18,7 @@ import { roommatesApi } from '../api';
 import { GENDER_LABEL, PREFERRED_LABEL, SAFETY_POINTS, STATUS_LABEL } from '../constants';
 import type { RoommatePostData } from '../types';
 import { ReportButton } from './ReportSheet';
+import { StartChatButton } from '@/features/chat';
 
 /** One roommate post. The phone numbers are not here: a signed-in person asks for them, and that is logged. */
 export function RoommatePage({ reference }: { reference: string }) {
@@ -85,6 +86,7 @@ export function RoommatePage({ reference }: { reference: string }) {
         <div className="space-y-4">
           {post.houseNotes ? <section className="space-y-2"><h2 className="text-lg font-semibold tracking-tight">About the house</h2><p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{post.houseNotes}</p></section> : null}
           <Card className="flex items-center gap-4"><Avatar seed={post.author.avatarSeed} size={48} /><div className="min-w-0 flex-1 space-y-1"><p className="truncate font-medium">{post.author.name}</p><VerifiedBadge kind={post.author.badge} /></div><ReportButton targetType="roommate_post" targetId={post.id} /></Card>
+          {open ? <StartChatButton target={{ type: 'roommate_post', id: post.id }} label={`Chat with ${post.author.name}`} className="w-full" /> : null}
         </div>
       </div>
     </div>

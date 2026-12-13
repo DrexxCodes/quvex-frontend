@@ -8,6 +8,7 @@ import { formatDate, plural } from '@/lib/format';
 import { DEFAULT_COVER, KIND_LABEL } from '../constants';
 import type { SellerProfile } from '../types';
 import { RatingLine } from './RatingLine';
+import { StartChatButton } from '@/features/chat';
 
 /** Full-bleed: the cover breaks out of the page container to span the whole screen; -mt-6 cancels the layout's top padding. */
 export function StoreHeader({ seller }: { seller: SellerProfile }) {
@@ -25,7 +26,7 @@ export function StoreHeader({ seller }: { seller: SellerProfile }) {
           {seller.active ? <Badge tone="success"><BadgeCheck className="size-3.5" aria-hidden="true" />Active</Badge> : <Badge tone="warning">Not taking orders</Badge>}
         </div>
         <p className="text-sm text-muted-foreground">@{seller.username} · {KIND_LABEL[seller.kind]}</p>
-        <div className="mt-2"><ReportButton targetType="seller" targetId={seller.id} label="Report this store" /></div>
+        <div className="mt-2 flex flex-wrap items-center gap-3"><StartChatButton target={{ type: 'seller', id: seller.id }} label="Chat" size="sm" /><ReportButton targetType="seller" targetId={seller.id} label="Report this store" /></div>
         {seller.bio ? <p className="mt-3 max-w-2xl whitespace-pre-line text-sm leading-relaxed">{seller.bio}</p> : null}
         <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3 text-sm">
           <div><dt className="text-xs text-muted-foreground">Products</dt><dd className="font-semibold">{seller.productCount}</dd></div>

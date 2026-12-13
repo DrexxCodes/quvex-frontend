@@ -1,4 +1,4 @@
-import { BadgeCheck, BedDouble, Gift, ShieldPlus, Boxes, ClipboardCheck, Flag, Landmark, ScrollText, MapPin, CalendarDays, Gauge, Home, Undo2, LayoutGrid, Package, Settings, ShoppingBag, ShoppingCart, Store, User, Users, Wallet, Wrench } from 'lucide-react';
+import { BadgeCheck, Bell, UserSearch, BedDouble, Gift, ShieldPlus, Boxes, ClipboardCheck, Flag, Landmark, ScrollText, MapPin, CalendarDays, Gauge, Home, Undo2, LayoutGrid, Package, Settings, ShoppingBag, ShoppingCart, Store, User, Users, Wallet, Wrench } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface NavItem {
@@ -58,6 +58,8 @@ export const ADMIN_SECTIONS: NavSection[] = [
       { label: 'Catalogue', href: '/admin/catalogue', icon: LayoutGrid, scope: 'catalogue.view' },
       { label: 'Money', href: '/admin/money', icon: Wallet, scope: 'money.view' },
       { label: 'Payout controls', href: '/admin/payout-controls', icon: CalendarDays, scope: 'payouts.view' },
+      { label: 'Users', href: '/admin/users', icon: UserSearch, scope: 'users.view' },
+      { label: 'Notifications', href: '/admin/notifications', icon: Bell, scope: 'notifications.view' },
       { label: 'Referrals', href: '/admin/referrals', icon: Gift, scope: 'referrals.view' },
       { label: 'Teams', href: '/admin/teams', icon: ShieldPlus, scope: 'team.view' },
       { label: 'Audit log', href: '/admin/audit', icon: ScrollText, scope: 'audit.view' },

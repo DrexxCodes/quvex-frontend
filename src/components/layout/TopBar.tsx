@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { CartButton } from '@/features/cart';
 import { HeaderAuth } from '@/features/auth';
+import { ChatBell } from '@/features/chat';
 import { NotificationBell } from '@/features/notifications';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
@@ -26,6 +27,7 @@ export function TopBar() {
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
           <CartButton />
+          <ChatBell />
           <NotificationBell />
           <HeaderAuth />
         </div>
