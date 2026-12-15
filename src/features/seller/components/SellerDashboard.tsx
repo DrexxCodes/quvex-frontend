@@ -101,10 +101,10 @@ export function SellerDashboard({ storeName, children }: { storeName: string; ch
           <p className="text-sm text-muted-foreground">Your store</p>
           <h1 className="text-2xl font-bold tracking-tight">{storeName}</h1>
         </div>
-        <Link href="/dashboard/products/new" className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90"><Plus className="size-4" aria-hidden="true" />Add product</Link>
+        <Link href="/dashboard/products/new" data-tour="add-product" className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90"><Plus className="size-4" aria-hidden="true" />Add product</Link>
       </header>
 
-      <Card className="flex flex-wrap items-end gap-3 p-4">
+      <Card data-tour="sales-range" className="flex flex-wrap items-end gap-3 p-4">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Date range">
           {RANGE_PRESETS.map((r) => <Chip key={r.key} selected={preset === r.key} onClick={() => pick(lastDays(r.days, today))}>{r.label}</Chip>)}
         </div>

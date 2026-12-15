@@ -17,7 +17,8 @@ export function SignupForm() {
   const router = useRouter();
   const params = useSearchParams();
   const supabase = useSupabase();
-  const next = safeNext(params.get('next'));
+  // a plain signup lands on the account page, where the welcome tour starts; a signup from checkout goes back to checkout
+  const next = safeNext(params.get('next'), '/account');
   // ?ref=qvx-xxxxxx on the signup link fills the code in (still editable)
   const [ref, setRef] = useState(() => cleanRef(params.get('ref')));
 
@@ -52,7 +53,7 @@ export function SignupForm() {
       router.replace(next);
       router.refresh();
     } else {
-      router.replace(`/verify-email?email=${encodeURIComponent(parsed.data.email)}${next === '/' ? '' : `&next=${encodeURIComponent(next)}`}`);
+      router.replace(`/verify-email?email=${encodeURIComponent(parsed.data.email)}&next=${encodeURIComponent(next)}`);
     }
   }
 

@@ -4,6 +4,7 @@ import Script from 'next/script';
 import type { Metadata, Viewport } from 'next';
 import { CartProvider, CartSheet } from '@/features/cart';
 import { PendingPaymentSync } from '@/features/checkout';
+import { TourProvider } from '@/features/tour';
 import { THEME_SCRIPT } from '@/components/layout/ThemeScript';
 import { ZoomLock } from '@/components/layout/ZoomLock';
 import { SPLASH_BOOT_SCRIPT, SplashScreen } from '@/components/splash';
@@ -40,9 +41,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SplashScreen />
         <ZoomLock />
         <CartProvider>
-          {children}
-          <CartSheet />
-          <PendingPaymentSync />
+          <TourProvider>
+            {children}
+            <CartSheet />
+            <PendingPaymentSync />
+          </TourProvider>
         </CartProvider>
       </body>
     </html>

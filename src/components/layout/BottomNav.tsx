@@ -11,6 +11,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Primary"
+      data-tour="bottom-nav"
       className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-full shadow-float md:hidden"
     >
       <ul className="flex items-stretch justify-between px-2">

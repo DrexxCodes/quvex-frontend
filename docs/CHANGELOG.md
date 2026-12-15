@@ -1,5 +1,15 @@
 # Changelog
 
+## Guided tour (15 Dec 2026)
+
+Frontend only. No new packages, no backend change.
+
+- **Account tour for new signups.** A new account (made in the last 14 days) is walked around the account page the first time it opens it: profile, details, orders, lodge bookings, verification, roommate posts, referrals, the store tile, devices and sign out, plus the menus (top bar on wide screens, bottom bar on phones). A plain signup now lands on `/account` (a signup from checkout still goes back to checkout).
+- **Store tour.** Right after a store is created, the seller dashboard walks through the sidebar (store card, Overview, Products, Inventory, Orders, Lodges, Verification, Wallet, Settings, View my store, store status), then Add product, the sales dates and messages. On phones it points at the menu button instead.
+- **Remembered in the browser.** Finished or skipped is saved per account in `localStorage` (`quvex.tour.v1.<userId>`), so it does not start again by itself.
+- **Replay.** "Take the tour" at the top of the account page, and a compass button in the seller header (it goes to the dashboard first if you are on another seller page).
+- Keyboard: Right and Left arrows, Escape skips. It follows the page while scrolling, keeps the card on screen on phones, and respects reduced motion.
+
 ## Account required to check out (15 Dec 2026)
 
 Needs the backend change of the same date. No database change.

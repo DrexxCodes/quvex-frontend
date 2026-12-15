@@ -13,6 +13,7 @@ import type { NavSection } from '@/constants/nav';
 import { SignOutButton } from '@/features/auth';
 import { ChatBell } from '@/features/chat';
 import { NotificationBell } from '@/features/notifications';
+import { TourButton } from '@/features/tour';
 import { cn } from '@/lib/cn';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
@@ -49,6 +50,7 @@ function NavList({ sections, homeHref, collapsed, onNavigate, storeHref }: { sec
                   <Link
                     href={href}
                     onClick={onNavigate}
+                    data-tour={`nav-${href.split('/').filter(Boolean).slice(1).join('-') || 'overview'}`}
                     aria-current={active ? 'page' : undefined}
                     title={collapsed ? label : undefined}
                     className={cn(
@@ -71,6 +73,7 @@ function NavList({ sections, homeHref, collapsed, onNavigate, storeHref }: { sec
           <li>
             <Link
               href={storeHref}
+              data-tour="nav-view-store"
               target="_blank"
               rel="noopener"
               onClick={onNavigate}
@@ -121,7 +124,7 @@ function StoreCard({ store, area }: { store: ShellStore | null; area: 'seller' |
     );
   }
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-soft p-3">
+    <div data-tour="store-card" className="flex items-center gap-3 rounded-2xl border border-border bg-soft p-3">
       <Avatar seed={store.username} kind="seller" src={store.logoUrl} size={40} />
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{store.name}</p>
@@ -142,7 +145,7 @@ const STATUS_COPY = {
 function StatusCard({ store }: { store: ShellStore }) {
   const { title, body, icon: Icon } = STATUS_COPY[store.status];
   return (
-    <div className="rounded-2xl bg-primary-soft p-4 text-primary-soft-foreground">
+    <div data-tour="status-card" className="rounded-2xl bg-primary-soft p-4 text-primary-soft-foreground">
       <span className="grid size-9 place-items-center rounded-full bg-card/70">
         <Icon className="size-5" aria-hidden="true" />
       </span>
@@ -214,14 +217,17 @@ export function DashboardShell({ title, navKey, user, store = null, scopes, bann
         <div className="min-w-0 flex-1">
           <header className="glass sticky top-0 z-30 border-x-0 border-t-0">
             <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-3 px-4 sm:px-6">
-              <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
+              <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu" data-tour="menu-button">
                 <Menu className="size-5" aria-hidden="true" />
               </Button>
               <Greeting name={user.name} />
               <div className="ml-auto flex items-center gap-2">
+                {navKey === 'seller' ? <TourButton tour="store" page="/dashboard" iconOnly /> : null}
                 <ThemeToggle />
-                {navKey !== 'admin' ? <ChatBell /> : null}
-                <NotificationBell />
+                <span className="flex items-center gap-2" data-tour="alerts">
+                  {navKey !== 'admin' ? <ChatBell /> : null}
+                  <NotificationBell />
+                </span>
                 <Link href="/account" className="tap hidden items-center gap-3 rounded-full bg-card py-1.5 pl-1.5 pr-4 shadow-card sm:flex" aria-label="Your account">
                   <Avatar seed={user.email} size={36} />
                   <span className="min-w-0 text-left">

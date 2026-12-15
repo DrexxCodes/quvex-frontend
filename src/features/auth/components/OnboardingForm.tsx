@@ -10,6 +10,7 @@ import { Chip } from '@/components/ui/Chip';
 import { Field, Input, Textarea } from '@/components/ui/Input';
 import { ApiError } from '@/lib/api';
 import { compressImage } from '@/lib/image';
+import { queueTour } from '@/features/tour';
 import { authApi } from '../api';
 import { BUSINESS_KINDS } from '../constants';
 import { useSession, useSupabase } from '../hooks/use-session';
@@ -65,6 +66,7 @@ export function OnboardingForm() {
     setBusy(true);
     try {
       await authApi.onboardSeller(session.access_token, { ...parsed.data, ...(logoUrl ? { logoUrl } : {}) });
+      queueTour(session.user.id, 'store'); // the dashboard walks them around once, on arrival
       router.replace('/dashboard');
       router.refresh();
     } catch (err) {
