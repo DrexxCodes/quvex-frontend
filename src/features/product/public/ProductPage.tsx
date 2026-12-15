@@ -14,6 +14,7 @@ import { ReportButton } from '@/features/roommates';
 import { SellerCard } from '@/features/seller';
 import { cn } from '@/lib/cn';
 import { formatNaira } from '@/lib/format';
+import { revealForAttention } from '@/lib/reveal';
 import { RichText } from '../components/RichText';
 import { isBuyable, maxQuantity, missingGroups, selectedValueIds, unitPriceKobo } from './selection';
 import type { ProductDetail, Selection } from './types';
@@ -65,6 +66,9 @@ export function ProductPage({ product: p }: { product: ProductDetail }) {
   const guard = (): boolean => {
     if (missing.length) {
       setWarn(true);
+      // The options can be well above the Buy bar, and on a phone that is off screen: take the shopper to the first one still to choose.
+      const group = document.getElementById(`option-${missing[0]!.id}`);
+      revealForAttention(group, group?.querySelector<HTMLElement>('button:not(:disabled)'));
       return false;
     }
     return true;
@@ -105,7 +109,7 @@ export function ProductPage({ product: p }: { product: ProductDetail }) {
           {p.groups.map((g) => {
             const invalid = warn && g.required && !sel[g.id];
             return (
-              <fieldset key={g.id} className="space-y-2">
+              <fieldset key={g.id} id={`option-${g.id}`} className="space-y-2">
                 <legend className="text-sm font-semibold">{g.name}{g.required ? <span className="text-danger" aria-hidden="true"> *</span> : <span className="font-normal text-muted-foreground"> (optional)</span>}</legend>
                 <div className="flex flex-wrap gap-2">
                   {g.values.map((v) => {
@@ -148,7 +152,7 @@ export function ProductPage({ product: p }: { product: ProductDetail }) {
             <p role="status" className="rounded-card bg-neutral-soft px-4 py-3 text-sm text-neutral">{p.status === 'sold_out' || p.available === 0 ? 'This item is sold out.' : 'The option you chose is sold out. Pick another.'}</p>
           )}
 
-          <p className="flex items-start gap-2 rounded-card bg-primary-soft px-4 py-3 text-sm text-primary-soft-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />Pay securely with Paystack. If something is wrong with your order, you can ask for a refund.</p>
+          <p className="flex items-start gap-2 rounded-card bg-primary-soft px-4 py-3 text-sm text-primary-soft-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />Quvex ensures a secure and seamless shopping experience, you will be paying from our secure payment provider's gateway.</p>
 
           {p.description ? (<section className="space-y-2"><h2 className="text-lg font-semibold">About this item</h2><RichText source={p.description} /></section>) : null}
           {p.sku ? <p className="text-xs text-muted-foreground">SKU {p.sku}</p> : null}

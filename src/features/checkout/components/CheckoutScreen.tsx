@@ -13,6 +13,7 @@ import type { CartLine } from '@/features/cart';
 import { useMe } from '@/features/auth/hooks/use-me';
 import { ApiError } from '@/lib/api';
 import { formatNaira } from '@/lib/format';
+import { revealForAttention } from '@/lib/reveal';
 import { checkoutApi } from '../api';
 import { createAttemptKeys } from '../idempotency';
 import { toBody, validateForm } from '../schema';
@@ -43,6 +44,7 @@ export function CheckoutScreen({ direct = false }: { direct?: boolean }) {
   const [form, setForm] = useState<CheckoutForm>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [busy, setBusy] = useState(false);
+  const [rejected, setRejected] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
   const keyFor = useRef(createAttemptKeys()).current;
   const prefilled = useRef(false);
@@ -58,6 +60,14 @@ export function CheckoutScreen({ direct = false }: { direct?: boolean }) {
     prefilled.current = true;
     setForm((f) => ({ ...f, name: f.name || me.user.fullName || '', email: f.email || me.user.email, phone: f.phone || me.user.phone || '' }));
   }, [me]);
+
+  // After a Pay tap with a bad form: take them to the first field that needs fixing. This has to wait for the render that
+  // draws the errors (that is when aria-invalid appears), so it runs as an effect rather than in the click handler.
+  useEffect(() => {
+    if (!rejected) return;
+    const first = document.querySelector<HTMLElement>('form [aria-invalid="true"]');
+    revealForAttention(first, first);
+  }, [rejected]);
 
   const set = (k: keyof CheckoutForm) => (e: { target: { value: string } }) => {
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -80,7 +90,7 @@ export function CheckoutScreen({ direct = false }: { direct?: boolean }) {
     const v = validateForm(form, fulfilment);
     if (!v.ok) {
       setErrors(v.errors);
-      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      setRejected((n) => n + 1);
       return;
     }
     if (!quote?.payable || mixed || !token) return;
