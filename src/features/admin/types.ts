@@ -40,6 +40,9 @@ export interface AdminSummary {
   pendingLodges: number;
   openDisputes: number;
   heldEscrows: number;
+  /** What buyers paid that Quvex holds right now: waiting for release, and frozen by a dispute. */
+  escrowHeldKobo: number;
+  escrowDisputedKobo: number;
   pendingVerifications: number;
   pendingRoommates: number;
   /** Reports waiting for an admin, and stores currently suspended or banned. */

@@ -68,13 +68,15 @@ export function NotificationsScreen() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <div className="flex items-end justify-between gap-3">
+    <div className="mx-auto max-w-2xl space-y-4 lg:grid lg:max-w-6xl lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0 xl:grid-cols-[21rem_minmax(0,1fr)] xl:gap-10">
+      {/* On large screens this column stays in view while the list scrolls. */}
+      <aside className="space-y-4 lg:sticky lg:top-24">
+      <div className="flex items-end justify-between gap-3 lg:flex-col lg:items-start">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Notifications</h1>
           <p className="text-sm text-muted-foreground">{unread ? `${unread} unread` : 'You are all caught up'}</p>
         </div>
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2 lg:justify-start">
           <Button variant="outline" size="sm" disabled={!unread} onClick={() => void markAll()}><CheckCheck className="size-4" aria-hidden="true" />Mark all read</Button>
           {confirmClear ? (
             <>
@@ -93,7 +95,9 @@ export function NotificationsScreen() {
         <Chip selected={!unreadOnly} onClick={() => setUnreadOnly(false)}>All</Chip>
         <Chip selected={unreadOnly} onClick={() => setUnreadOnly(true)}>Unread</Chip>
       </div>
+      </aside>
 
+      <section aria-label="Notification list" className="min-w-0 space-y-4">
       {error && list.items.length ? <p role="alert" className="rounded-card bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p> : null}
 
       {list.error && !list.items.length ? (
@@ -114,6 +118,7 @@ export function NotificationsScreen() {
         </ul>
       )}
       <div ref={sentinel} aria-hidden="true" />
+      </section>
     </div>
   );
 }

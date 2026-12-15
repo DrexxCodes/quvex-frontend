@@ -7,7 +7,7 @@ import type { Business, BusinessKind, BusinessStatus, Profile, Role } from './ty
 export interface SessionContext {
   userId: string;
   user: Pick<Profile, 'email' | 'fullName' | 'phone' | 'role'>;
-  business: Pick<Business, 'storeName' | 'username' | 'status' | 'statusReason' | 'suspendedUntil' | 'logoUrl' | 'bannerUrl' | 'kind' | 'blockPublishing'> | null;
+  business: Pick<Business, 'storeName' | 'username' | 'status' | 'statusReason' | 'suspendedUntil' | 'logoUrl' | 'bannerUrl' | 'kind' | 'blockPublishing' | 'pickupAddress'> | null;
 }
 
 /**
@@ -24,7 +24,7 @@ export const getSessionContext = cache(async (): Promise<SessionContext | null> 
 
     const [{ data: profile, error: profileError }, { data: business, error: businessError }] = await Promise.all([
       supabase.from('profiles').select('email, full_name, phone, role').eq('id', userId).maybeSingle(),
-      supabase.from('businesses').select('store_name, username, status, status_reason, suspended_until, logo_url, banner_url, kind, block_publishing').eq('owner_id', userId).maybeSingle(),
+      supabase.from('businesses').select('store_name, username, status, status_reason, suspended_until, logo_url, banner_url, kind, block_publishing, pickup_address').eq('owner_id', userId).maybeSingle(),
     ]);
     if (profileError || businessError) console.error('[session] could not read the signed-in user', { profile: profileError?.message, business: businessError?.message });
     if (!profile) return null;
@@ -43,6 +43,7 @@ export const getSessionContext = cache(async (): Promise<SessionContext | null> 
             bannerUrl: business.banner_url as string | null,
             kind: business.kind as BusinessKind,
             blockPublishing: business.block_publishing as boolean,
+            pickupAddress: business.pickup_address as string | null,
           }
         : null,
     };

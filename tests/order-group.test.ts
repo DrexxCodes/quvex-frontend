@@ -3,7 +3,7 @@ import { groupByPurchase } from '@/features/orders/group';
 import type { OrderSummary } from '@/features/orders/types';
 
 const o = (id: string, checkoutId: string, total: number): OrderSummary => ({
-  id, orderNumber: `QV-${id}`, checkoutId, checkoutNumber: `QV-${checkoutId}`, status: 'paid', storeName: 'S', storeBadge: null, totalKobo: total, refundedKobo: 0,
+  id, orderNumber: `QV-${id}`, checkoutId, checkoutNumber: `QV-${checkoutId}`, status: 'paid', storeName: 'S', storeBadge: null, totalKobo: total, shippingFeeKobo: 0, fulfilment: 'delivery', refundedKobo: 0,
   itemCount: 1, firstItem: 'x', firstCover: null, openRefunds: 0, createdAt: '2026-12-11T10:00:00Z',
 });
 

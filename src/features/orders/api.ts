@@ -16,12 +16,13 @@ export const ordersApi = {
 };
 
 export const sellerOrdersApi = {
-  list: (token: string, p: { status?: string; q?: string; cursor?: string | null }, signal?: AbortSignal) => {
+  list: (token: string, p: { status?: string; q?: string; fulfilment?: string; cursor?: string | null }, signal?: AbortSignal) => {
     const s = new URLSearchParams({ limit: '20' });
     if (p.status && p.status !== 'all') s.set('status', p.status);
     if (p.q?.trim()) s.set('q', p.q.trim());
+    if (p.fulfilment && p.fulfilment !== 'all') s.set('fulfilment', p.fulfilment);
     if (p.cursor) s.set('cursor', p.cursor);
-    return api<Page<OrderSummary> & { counts: Record<string, number> }>(`/seller/orders?${s}`, { token, ...(signal ? { signal } : {}) });
+    return api<Page<OrderSummary> & { counts: Record<string, number>; fulfilmentCounts: { pickup: number; delivery: number } }>(`/seller/orders?${s}`, { token, ...(signal ? { signal } : {}) });
   },
   get: (token: string, id: string) => api<{ order: OrderDetail }>(`/seller/orders/${id}`, { token }).then((r) => r.order),
   step: (token: string, id: string, action: SellerAction, trackingNote?: string) =>

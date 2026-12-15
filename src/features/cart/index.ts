@@ -1,6 +1,6 @@
 export { CartProvider, useCart } from './CartProvider';
 export { CartButton } from './components/CartButton';
-export { CartLines, QuoteTotals } from './components/CartLines';
+export { CartLines, MixedCartNotice, QuoteTotals } from './components/CartLines';
 export { CartScreen } from './components/CartScreen';
 export { CartSheet } from './components/CartSheet';
 export { QuantityStepper } from './components/QuantityStepper';

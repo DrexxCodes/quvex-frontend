@@ -22,11 +22,14 @@ export function SellerOrders() {
   const { run, signedIn } = useAuthedApi();
   const [tab, setTab] = useState<string>('all');
   const [q, setQ] = useState('');
+  const [how, setHow] = useState<'all' | 'pickup' | 'delivery'>('all');
   const [open, setOpen] = useState<string | null>(null);
   useOpenFromLink(run, signedIn, setOpen);
-  const list = usePaged<OrderSummary, { counts: Record<string, number> }>((cursor) => run((t) => sellerOrdersApi.list(t, { status: tab, q, cursor })), `${tab}|${q}`, signedIn);
+  const list = usePaged<OrderSummary, { counts: Record<string, number>; fulfilmentCounts: { pickup: number; delivery: number } }>((cursor) => run((t) => sellerOrdersApi.list(t, { status: tab, q, fulfilment: how, cursor })), `${tab}|${q}|${how}`, signedIn);
   const sentinel = useInView<HTMLDivElement>(list.loadMore, list.hasMore);
   const counts = list.extra?.counts ?? {};
+  const toCollect = list.extra?.fulfilmentCounts.pickup ?? 0;
+  const toDeliver = list.extra?.fulfilmentCounts.delivery ?? 0;
   const all = Object.values(counts).reduce((n, c) => n + c, 0);
 
   return (
@@ -46,6 +49,11 @@ export function SellerOrders() {
             return <Chip key={t.key} selected={tab === t.key} onClick={() => setTab(t.key)}>{t.label}{n ? <span className="ml-1.5 text-xs opacity-70">{n}</span> : null}</Chip>;
           })}
         </div>
+        <div role="group" aria-label="Pickup or delivery" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <Chip selected={how === 'all'} onClick={() => setHow('all')}>All orders</Chip>
+          <Chip selected={how === 'pickup'} onClick={() => setHow('pickup')}>Pickup{toCollect ? <span className="ml-1.5 text-xs opacity-70">{toCollect}</span> : null}</Chip>
+          <Chip selected={how === 'delivery'} onClick={() => setHow('delivery')}>Delivery{toDeliver ? <span className="ml-1.5 text-xs opacity-70">{toDeliver}</span> : null}</Chip>
+        </div>
         {list.error ? (
           <div role="alert" className="space-y-3 py-8 text-center"><p className="text-sm text-danger">{list.error}</p><Button variant="outline" onClick={() => void list.refresh()}>Try again</Button></div>
         ) : list.loading && !list.items.length ? (
@@ -53,8 +61,8 @@ export function SellerOrders() {
         ) : !list.items.length ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"><PackageOpen className="size-6" aria-hidden="true" /></span>
-            <p className="font-medium">{q || tab !== 'all' ? 'No orders match' : 'No orders yet'}</p>
-            <p className="max-w-xs text-sm text-muted-foreground">{q || tab !== 'all' ? 'Try another tab or search.' : 'When someone buys from your store, the order shows up here.'}</p>
+            <p className="font-medium">{q || tab !== 'all' || how !== 'all' ? 'No orders match' : 'No orders yet'}</p>
+            <p className="max-w-xs text-sm text-muted-foreground">{q || tab !== 'all' || how !== 'all' ? 'Try another tab, filter or search.' : 'When someone buys from your store, the order shows up here.'}</p>
           </div>
         ) : (
           <ul className="space-y-3">{list.items.map((o) => <li key={o.id}><Card className="p-1.5 sm:p-2"><OrderRow order={o} seller onOpen={() => setOpen(o.id)} /></Card></li>)}</ul>

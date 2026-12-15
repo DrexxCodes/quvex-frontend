@@ -7,7 +7,7 @@ import type { FormEvent } from 'react';
 import { HOME_FOR_ROLE } from '../constants';
 import { useSupabase } from '../hooks/use-session';
 import { friendlyAuthError } from '../messages';
-import { safeNext } from '../redirect';
+import { isCheckoutNext, safeNext } from '../redirect';
 import { fieldErrors, loginSchema } from '../schemas';
 import type { Role } from '../types';
 import { AuthButton, AuthNotice } from './AuthButton';
@@ -50,6 +50,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
+      {isCheckoutNext(next) ? <AuthNotice tone="info">Sign in to finish checking out. Your items are saved.</AuthNotice> : null}
       {params.get('error') === 'link' ? <AuthNotice tone="error">That link has expired or was already used. Sign in, or request a new one.</AuthNotice> : null}
       {params.get('reset') ? <AuthNotice tone="success">Password updated. Sign in with your new password.</AuthNotice> : null}
       {formError ? (

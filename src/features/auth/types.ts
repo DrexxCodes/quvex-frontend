@@ -27,6 +27,8 @@ export interface Business {
   contactPhone: string;
   contactEmail: string | null;
   whatsapp: string | null;
+  /** Where buyers collect their orders. Null = this store does not offer pickup. */
+  pickupAddress: string | null;
   createdAt: string;
 }
 

@@ -1,4 +1,5 @@
 import type { BadgeKind } from '@/components/ui/VerifiedBadge';
+import type { EscrowHeld } from '@/features/wallet/types';
 
 export type SellerKind = 'merchant' | 'lodge_agent' | 'student';
 
@@ -14,7 +15,7 @@ export interface SellerBrief {
   active: boolean;
   joinedAt: string;
   productCount: number;
-  /** Null until verified-purchase reviews ship. */
+  /** Null until the first review. Average to one decimal and how many buyers rated. */
   rating: { average: number; count: number } | null;
 }
 
@@ -53,4 +54,6 @@ export interface Overview {
   orderStatus: Array<{ status: string; count: number }>;
   categories: Array<{ name: string; revenueKobo: number; share: number }>;
   topProducts: Array<{ productId: string | null; title: string; coverUrl: string | null; units: number; revenueKobo: number }>;
+  /** Lodge money paid but not yet released (right now, not for the range). */
+  escrow: EscrowHeld;
 }

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { CartLine } from '@/features/cart';
-import type { CheckoutForm } from './types';
+import type { CheckoutForm, Fulfilment } from './types';
 
 const text = (min: number, max: number, label: string) => z.string().trim().min(min, `${label} is required`).max(max, `${label} is too long`);
 
@@ -22,7 +22,22 @@ export const checkoutFormSchema = z.object({
 
 export type FormErrors = Partial<Record<keyof CheckoutForm, string>>;
 
-export function validateForm(form: CheckoutForm): { ok: true; value: z.output<typeof checkoutFormSchema> } | { ok: false; errors: FormErrors } {
+/** Picking up needs no address: only who is collecting. */
+const pickupFormSchema = checkoutFormSchema.pick({ name: true, email: true, phone: true });
+
+type FormValue = z.output<typeof checkoutFormSchema>;
+
+export function validateForm(form: CheckoutForm, fulfilment: Fulfilment = 'delivery'): { ok: true; value: FormValue } | { ok: false; errors: FormErrors } {
+  if (fulfilment === 'pickup') {
+    const r = pickupFormSchema.safeParse(form);
+    if (r.success) return { ok: true, value: { ...r.data, address: '', city: '', state: '', landmark: '', note: form.note.trim().slice(0, 300) } };
+    const errors: FormErrors = {};
+    for (const i of r.error.issues) {
+      const k = i.path[0] as keyof CheckoutForm | undefined;
+      if (k && !errors[k]) errors[k] = i.message;
+    }
+    return { ok: false, errors };
+  }
   const r = checkoutFormSchema.safeParse(form);
   if (r.success) return { ok: true, value: r.data };
   const errors: FormErrors = {};
@@ -34,11 +49,14 @@ export function validateForm(form: CheckoutForm): { ok: true; value: z.output<ty
 }
 
 /** The request body. Lines carry no prices. Empty optional fields are left out. */
-export function toBody(idempotencyKey: string, items: CartLine[], v: z.output<typeof checkoutFormSchema>) {
+export function toBody(idempotencyKey: string, items: CartLine[], v: FormValue, fulfilment: Fulfilment = 'delivery') {
+  const contact = { name: v.name, email: v.email.toLowerCase(), phone: v.phone };
+  if (fulfilment === 'pickup') return { idempotencyKey, items, contact, fulfilment };
   return {
     idempotencyKey,
     items,
-    contact: { name: v.name, email: v.email.toLowerCase(), phone: v.phone },
+    contact,
+    fulfilment,
     delivery: { address: v.address, city: v.city, state: v.state, ...(v.landmark ? { landmark: v.landmark } : {}), ...(v.note ? { note: v.note } : {}) },
   };
 }

@@ -1,5 +1,69 @@
 # Changelog
 
+## Account required to check out (15 Dec 2026)
+
+Needs the backend change of the same date. No database change.
+
+- **No guest checkout.** Guests can still browse and fill a basket, but `/checkout` now needs an account. Tapping Checkout (basket, cart page) or Buy now sends a guest to `/login?next=/checkout` (or `/checkout?now=1`), and after signing in they land back on checkout with the same items.
+- **Items are kept.** The basket was already kept in the browser. The Buy now product is now also kept in the browser for a day, so it is still there when the confirmation email opens in a new tab.
+- **Login and signup keep the way back.** The "Create an account" and "Sign in" links, the email confirmation link, the resend button and Google sign-in all carry `next`. Both pages say "Your items are saved" when you arrive from checkout.
+- **Proxy.** `/checkout` is protected (exact path, `/checkout/return` stays open). A signed-in person who opens `/login?next=...` is sent on to `next` instead of home.
+- The "Checking out as a guest" banner is gone. `CheckoutScreen` also redirects to login if the session ends while it is open.
+
+## Reviews: editing, admin removal, lodge reviews (14 Dec 2026)
+
+Needs the backend change of the same date (run `sql/049_review_edit_remove_lodge.sql`).
+
+- **Edit your review.** On your order or lodge booking, "Your review" has an **Edit** button while the admin's edit window is open, with "you can edit this until ..." underneath. Editing reuses the same stars-and-words form (Save changes, Cancel). An edited review shows "edited" on the store page. Once the time is up the button goes away.
+- **Admin:** in Settings, a new **Review edit window** field (hours, 0 turns editing off). Opening a business now shows its **Reviews** under its history: the average and total, then every review with the reviewer's name and email, the order or booking number, what was bought and when. **Remove** asks for a reason (the reviewer reads it), then takes the review down; removed reviews stay listed in grey with the reason.
+- **If a review is removed,** the buyer's order or booking says "Your review was removed" with the reason, and it cannot be changed or posted again. The seller never sees it.
+- **Lodges:** once a booking is released, the student sees "How was {agent}?" on the booking page, and can edit it the same way. Lodge reviews appear on the store's Reviews tab as "Booked: {lodge}", linked while the listing is live.
+- No seller replies, by design.
+- New: `ReviewEditor` (the shared form), `AdminBusinessReviews`; `ReviewPrompt` now takes a `target` (order or lodge).
+
+## Feature: ratings and reviews (14 Dec 2026)
+
+Needs the backend change of the same date (run `sql/048_seller_reviews.sql`).
+
+- **Rate a seller.** Once an order is delivered or completed, the buyer's order page (and the guest track page) shows "How was {store}?": five tappable stars (keyboard friendly, with "Poor" to "Excellent" underneath), then an optional review box with a counter, then Submit. One review per order. After sending, the order shows "Your review"; the seller sees "The buyer's review" on their copy of the order.
+- **Stars you can read.** The new `Stars` component fills to the exact value (4.3 shows four and a bit stars).
+- **Store pages** have two tabs, **Products** and **Reviews (n)**, each with its own address (`?tab=reviews`). Reviews show the average and total, then each review newest first (first name and last initial, date, stars, text) with "Bought: {product}" linking to the product while it is still listed. More load as you scroll; the first page is rendered on the server.
+- The rating on the store header and on the product page's seller card now shows real numbers (and the store header's rating links to the reviews). "No ratings yet" until the first review.
+- **Admin settings:** a new "Auto-confirm delivery" field (days).
+- New `features/reviews` (types, api, constants, `Stars`, `StarInput`, `ReviewPrompt`, `OrderReview`, `ReviewCard`, `StoreReviews`, a paging hook, a server loader).
+
+## Lodge booking: real logo on the agent card (14 Dec 2026)
+
+- The agent card shows the store's real logo when it has one, otherwise the generated picture for that username (the same `Avatar` the rest of the app uses). The student card, shown to agents and admins, uses the student's generated avatar instead of initials.
+- Needs the backend change of the same date (`agent.logoUrl`).
+
+## UI: lodge booking page touch-up (14 Dec 2026)
+
+Same screen for students, agents and admins (`BookingScreen`); the rules for who can do what are unchanged (still `booking.can` from the server).
+
+- **Header:** bigger photo (a placeholder when there is none), status badge, the booking number as a small chip, the location with a pin, and the total on its own with a "Total paid" label (it says "To pay" while unpaid). The title wraps instead of being cut off.
+- **Progress tracker:** Paid, Held in escrow, Released. A disputed booking shows "Frozen by dispute" in red. Hidden for refunded and cancelled bookings.
+- **Status message:** an icon, a short headline and the explanation, with an "N days left" chip for the automatic release while the money is held.
+- **Actions:** full-width buttons on phones, side by side from `sm`. The warning under "Confirm I got value" is now a soft note with an icon.
+- **Large screens:** two columns. Status, actions, dispute and timeline on the left; money and the other party in a sticky right column. Phones keep a single column (status, actions, money, people, timeline).
+- **People card:** initials avatar, Call and WhatsApp as two equal buttons, and a clear locked note before payment.
+- **Timeline:** the latest event is highlighted, older ones are muted, and the dots line up with the line.
+- Split into `BookingHeader`, `EscrowProgress`, `BookingStatus`, `PartyCard` and `BookingTimeline` (new); `BookingScreen` now only handles data and actions. No backend changes.
+
+## Fix: notifications page uses the width on large screens (14 Dec 2026)
+
+- On `lg` and up the page is now two columns: a sticky left column (title, unread count, Mark all read / Delete read, the alerts-on-this-device card, All/Unread filter) and the notification list on the right, which takes the rest of the width. Before, everything sat in one narrow centred column.
+- Phones and tablets are unchanged (single column, same order). The signed-out message keeps its narrow centred layout.
+- Only `features/notifications/components/NotificationsScreen.tsx` changed. No backend changes.
+
+## Feature: "In escrow" on the wallet, seller dashboard and admin overview (14 Dec 2026)
+
+- New shared `EscrowCard` (`features/wallet`): the amount of lodge money paid by students but not released yet, how many bookings, the earliest release date, and a **View** link to Lodge bookings. A tiny info button explains escrow in one line. It appears only while something is in escrow, so it never clutters an empty state.
+- Shown on the **seller wallet** (above the calendar) and the **seller dashboard** (under the summary tiles). The amount is **after the Quvex fee**, i.e. what the seller receives on release. Money frozen by a dispute is called out and marked as able to change (a partial refund).
+- **Admin overview**: the Escrow tile now says how much money is held and how much of it is disputed.
+- It is not added to "Pending", "Ready to withdraw" or the sales totals: those still move when the money is released, exactly as before.
+- Needs the backend change of the same date (new `escrow` fields on `/wallet/summary`, `/seller/analytics/overview` and `/admin/summary`). No database changes.
+
 ## Feature: PIN reset by notification, devices and sessions (13 Dec 2026)
 
 - **Forgot PIN:** the sheet now says the reset link is sent to your notifications (button: "Send me a reset link"). The reset page and its messages refer to the notification link. The link opens `/dashboard/wallet/reset-pin?token=...` as before.

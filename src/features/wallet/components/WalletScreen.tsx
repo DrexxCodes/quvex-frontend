@@ -16,6 +16,7 @@ import { walletApi } from '../api';
 import { WITHDRAWAL_STATUS } from '../constants';
 import type { Calendar, FeeMode, FeePreview, WalletSummary, Withdrawal } from '../types';
 import { DaySheet } from './DaySheet';
+import { EscrowCard } from './EscrowCard';
 import { SalesCalendar } from './SalesCalendar';
 import { ChangePinSheet, ForgotPinSheet, SetupSheet } from './SecuritySheets';
 
@@ -149,6 +150,8 @@ export function WalletScreen() {
           </>
         ) : Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-24 rounded-card" />)}
       </div>
+
+      {summary ? <EscrowCard escrow={summary.escrow} /> : null}
 
       <SalesCalendar month={month} onMonth={setMonth} data={cal} loading={calLoading} error={calError} onSelect={setDay} />
 

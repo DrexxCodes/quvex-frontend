@@ -13,6 +13,8 @@ import { useBuyerOrder } from '../hooks/use-order';
 import type { Access, OrderDetail } from '../types';
 import { OrderView } from './OrderView';
 import { RefundSheet } from './RefundSheet';
+import { OrderReview } from '@/features/reviews/components/OrderReview';
+import { ReviewPrompt } from '@/features/reviews/components/ReviewPrompt';
 
 /** The order actions that belong to the buyer: confirm receipt, ask for a refund, escalate. Works signed in or with the order link token. */
 export function OrderActions({ order, access, userId, onChange }: { order: OrderDetail; access: Access; userId: string | null; onChange: () => Promise<void> | void }) {
@@ -36,8 +38,13 @@ export function OrderActions({ order, access, userId, onChange }: { order: Order
     }
   }
 
-  if (!order.can.confirmReceived && !order.can.requestRefund && !escalatable.length && !note && !error) return null;
+  const target = { kind: 'order', id: order.id } as const;
+  const rate = order.can.review
+    ? <ReviewPrompt target={target} who={order.storeName} access={access} onDone={async () => { await onChange(); setNote('Thanks for your review!'); }} />
+    : order.review ? <OrderReview review={order.review} viewer="buyer" edit={{ target, access, onChanged: async () => { await onChange(); setNote('Your review was updated.'); } }} /> : null;
+  if (!order.can.confirmReceived && !order.can.requestRefund && !escalatable.length && !note && !error) return rate;
   return (
+    <>
     <Card className="space-y-3">
       {note ? <p role="status" className="rounded-card bg-success-soft px-3 py-2 text-sm text-success">{note}</p> : null}
       {error ? <p role="alert" className="rounded-card bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p> : null}
@@ -67,6 +74,8 @@ export function OrderActions({ order, access, userId, onChange }: { order: Order
         }}
       />
     </Card>
+    {rate}
+    </>
   );
 }
 

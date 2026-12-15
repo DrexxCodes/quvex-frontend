@@ -11,6 +11,8 @@ export interface PublicSettings {
 export interface PlatformSettings extends PublicSettings {
   feePercentBps: number;
   feeFlatKobo: number;
+  /** Flat delivery fee per seller order, integer kobo. 0 = free delivery. The seller keeps all of it. */
+  shippingFeeKobo: number;
   holdPeriodDays: number;
   minWithdrawalKobo: number;
   payoutFeePayer: 'seller' | 'platform';
@@ -23,6 +25,8 @@ export interface PlatformSettings extends PublicSettings {
   refundWindowDays: number;
   /** Days a seller has to answer a refund request before the buyer can escalate it. */
   refundSellerResponseDays: number;
+  orderAutoConfirmDays: number;
+  reviewEditWindowHours: number;
   /** New stores wait for ID approval before they can publish. */
   kycRequiredSellers: boolean;
   /** ID photos are deleted this many days after the decision. */

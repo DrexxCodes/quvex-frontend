@@ -1,3 +1,5 @@
+import type { CartLine } from '@/features/cart';
+
 const KEY = 'quvex.orderLinks.v1';
 const MAX = 20;
 
@@ -34,8 +36,61 @@ function readAll(): Array<{ checkoutId: string; token: string }> {
 const PENDING_KEY = 'quvex.pendingPayments.v1';
 const PENDING_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
+const DIRECT_KEY = 'quvex.buyNow.v1';
+const KEPT_KEY = 'quvex.buyNow.kept.v1';
+const KEPT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Buy now: the one product goes straight to checkout and never touches the store basket. It is kept per tab (sessionStorage), and a second copy is kept
+ * in this browser for a day. Checkout needs an account, so a guest is sent to sign in or sign up first, and the confirmation email may open in a new tab:
+ * the browser copy is what brings the product back there.
+ */
+export function saveDirectLines(lines: CartLine[]): void {
+  try {
+    sessionStorage.setItem(DIRECT_KEY, JSON.stringify(lines));
+  } catch {
+    // storage unavailable: the browser copy below may still work
+  }
+  try {
+    localStorage.setItem(KEPT_KEY, JSON.stringify({ lines, at: Date.now() }));
+  } catch {
+    // storage unavailable: checkout will say there is nothing to buy
+  }
+}
+
+/** The saved Buy now lines as stored text (null when none), so it can back useSyncExternalStore with a stable value. This tab's copy wins; else the browser copy. */
+export function readDirectRaw(): string | null {
+  try {
+    const own = sessionStorage.getItem(DIRECT_KEY);
+    if (own) return own;
+  } catch {
+    // fall through to the browser copy
+  }
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(KEPT_KEY) ?? 'null');
+    if (kept && typeof kept === 'object' && 'lines' in kept && 'at' in kept) {
+      const { lines, at } = kept as { lines: unknown; at: unknown };
+      if (Array.isArray(lines) && typeof at === 'number' && Date.now() - at < KEPT_MAX_AGE_MS) return JSON.stringify(lines);
+    }
+  } catch {
+    // unreadable: treat as none
+  }
+  return null;
+}
+
+/** The payment page was opened, so the browser copy has done its job. (This tab's copy stays, so Back from Paystack still shows the product.) */
+export function clearKeptDirectLines(): void {
+  try {
+    localStorage.removeItem(KEPT_KEY);
+  } catch {
+    // nothing to do
+  }
+}
+
 export interface PendingPayment {
   reference: string;
+  /** True for a Buy now purchase: paying it must not empty the store basket. */
+  direct?: boolean;
   /** Cart lines that were sent to Paystack, so only those are removed once paid (anything added later stays). */
   lines: Array<{ productId: string; valueIds: string[] }>;
   at: number;

@@ -8,6 +8,7 @@ import { addLine, countItems, normalizeLines, parseStoredLines, removeLine, setL
 import type { CartLine } from './types';
 
 const STORAGE_KEY = 'quvex.cart.v1';
+const SELLER_KEY = 'quvex.cart.seller.v1';
 
 interface CartApi {
   lines: CartLine[];
@@ -17,12 +18,15 @@ interface CartApi {
   sheetOpen: boolean;
   openSheet: () => void;
   closeSheet: () => void;
-  add: (line: CartLine, opts?: { open?: boolean }) => void;
+  /** The store the basket belongs to (its username), or null when the basket is empty or came from another device. */
+  sellerKey: string | null;
+  /** A basket holds one store's items. Returns 'other_store' (and adds nothing) when it already holds another store's. */
+  add: (line: CartLine, opts: { sellerKey: string; open?: boolean }) => 'added' | 'other_store';
   setQuantity: (key: string, quantity: number) => void;
   remove: (key: string) => void;
   clear: () => void;
-  /** Replace everything (used by Buy now, which checks out one product on its own). */
-  replaceAll: (lines: CartLine[]) => void;
+  /** Replace everything: start a new basket for one store, or keep only one store's items. */
+  replaceAll: (lines: CartLine[], sellerKey?: string | null, opts?: { open?: boolean }) => void;
 }
 
 const Ctx = createContext<CartApi | null>(null);
@@ -32,6 +36,21 @@ const read = (): CartLine[] => {
     return parseStoredLines(localStorage.getItem(STORAGE_KEY));
   } catch {
     return [];
+  }
+};
+const readSeller = (): string | null => {
+  try {
+    return localStorage.getItem(SELLER_KEY);
+  } catch {
+    return null;
+  }
+};
+const writeSeller = (key: string | null) => {
+  try {
+    if (key) localStorage.setItem(SELLER_KEY, key);
+    else localStorage.removeItem(SELLER_KEY);
+  } catch {
+    // private mode: the basket still works for this visit
   }
 };
 const write = (lines: CartLine[]) => {
@@ -53,6 +72,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sellerKey, setSellerKeyState] = useState<string | null>(null);
   const syncedFor = useRef<string | null>(null);
   /** Bumped on every local change (add, remove, clear). A login merge that was started before a change must not overwrite it. */
   const version = useRef(0);
@@ -65,6 +85,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const t = setTimeout(() => {
       setLines(read());
+      setSellerKeyState(readSeller());
       setReady(true);
     }, 0);
     return () => clearTimeout(t);
@@ -74,6 +95,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY) setLines(parseStoredLines(e.newValue));
+      if (e.key === SELLER_KEY) setSellerKeyState(e.newValue);
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -114,6 +136,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => () => clearTimeout(saveTimer.current), []);
 
+  const setSeller = useCallback((key: string | null) => {
+    writeSeller(key);
+    setSellerKeyState(key);
+  }, []);
+  // an empty basket belongs to nobody
+  const basketOf = lines.length ? sellerKey : null;
+
   const update = useCallback(
     (fn: (prev: CartLine[]) => CartLine[]) => {
       version.current += 1;
@@ -134,16 +163,27 @@ export function CartProvider({ children }: { children: ReactNode }) {
       sheetOpen,
       openSheet: () => setSheetOpen(true),
       closeSheet: () => setSheetOpen(false),
+      sellerKey: basketOf,
       add: (line, opts) => {
+        if (lines.length > 0 && basketOf !== opts.sellerKey) return 'other_store';
         update((prev) => addLine(prev, line));
-        if (opts?.open) setSheetOpen(true);
+        setSeller(opts.sellerKey);
+        if (opts.open) setSheetOpen(true);
+        return 'added';
       },
       setQuantity: (key, q) => update((prev) => setLineQuantity(prev, key, q)),
       remove: (key) => update((prev) => removeLine(prev, key)),
-      clear: () => update(() => []),
-      replaceAll: (next) => update(() => normalizeLines(next)),
+      clear: () => {
+        update(() => []);
+        setSeller(null);
+      },
+      replaceAll: (next, key = null, opts) => {
+        update(() => normalizeLines(next));
+        setSeller(next.length ? key : null);
+        if (opts?.open) setSheetOpen(true);
+      },
     }),
-    [lines, ready, sheetOpen, update],
+    [lines, ready, sheetOpen, basketOf, update, setSeller],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -1,9 +1,11 @@
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { ImageOff } from 'lucide-react';
 import Image from 'next/image';
+import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { formatDate, formatNaira } from '@/lib/format';
 import type { OrderDetail } from '../types';
+import { OrderReview } from '@/features/reviews/components/OrderReview';
 import { OrderStatusBadge, OrderTracker, RefundStatusBadge } from './OrderStatus';
 
 const when = (iso: string) => formatDate(iso, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -49,6 +51,7 @@ export function OrderView({ order, viewer }: { order: OrderDetail; viewer: 'buye
         <dl className="space-y-1.5 border-t border-border/60 pt-3 text-sm">
           <div className="flex justify-between"><dt className="text-muted-foreground">Items</dt><dd className="tabular-nums">{formatNaira(order.subtotalKobo)}</dd></div>
           {order.serviceFeeKobo > 0 ? <div className="flex justify-between"><dt className="text-muted-foreground">Service fee</dt><dd className="tabular-nums">{formatNaira(order.serviceFeeKobo)}</dd></div> : null}
+          {order.fulfilment === 'pickup' ? <div className="flex justify-between"><dt className="text-muted-foreground">Pickup</dt><dd>Free</dd></div> : order.shippingFeeKobo > 0 ? <div className="flex justify-between"><dt className="text-muted-foreground">Delivery</dt><dd className="tabular-nums">{formatNaira(order.shippingFeeKobo)}</dd></div> : null}
           <div className="flex justify-between font-semibold"><dt>Total</dt><dd className="tabular-nums">{formatNaira(order.totalKobo)}</dd></div>
           {order.refundedKobo > 0 ? <div className="flex justify-between text-success"><dt>Refunded</dt><dd className="tabular-nums">-{formatNaira(order.refundedKobo)}</dd></div> : null}
           {viewer === 'seller' && order.sellerNetKobo !== undefined ? <div className="flex justify-between border-t border-border/60 pt-1.5"><dt className="text-muted-foreground">You receive</dt><dd className="font-semibold tabular-nums">{formatNaira(order.sellerNetKobo)}</dd></div> : null}
@@ -57,15 +60,25 @@ export function OrderView({ order, viewer }: { order: OrderDetail; viewer: 'buye
       </div>
 
       <div className="space-y-4 @3xl:col-span-2">
-      <Card className="space-y-1 text-sm">
-        <h3 className="mb-1 font-semibold">{viewer === 'seller' ? 'Deliver to' : 'Delivery'}</h3>
-        <p className="font-medium">{order.contact.name}</p>
-        <p>{order.delivery.address}</p>
-        <p>{order.delivery.city}, {order.delivery.state}</p>
-        {order.delivery.landmark ? <p className="text-muted-foreground">Landmark: {order.delivery.landmark}</p> : null}
-        {order.delivery.note ? <p className="text-muted-foreground">Note: {order.delivery.note}</p> : null}
-        <p className="pt-1 text-muted-foreground">{order.contact.phone} · {order.contact.email}</p>
-      </Card>
+      {order.review && viewer !== 'buyer' ? <OrderReview review={order.review} viewer={viewer} /> : null}
+      {order.delivery ? (
+        <Card className="space-y-1 text-sm">
+          <h3 className="mb-1 flex items-center gap-2 font-semibold">{viewer === 'seller' ? 'Deliver to' : 'Delivery'}<Badge tone="info">Delivery</Badge></h3>
+          <p className="font-medium">{order.contact.name}</p>
+          <p>{order.delivery.address}</p>
+          <p>{order.delivery.city}, {order.delivery.state}</p>
+          {order.delivery.landmark ? <p className="text-muted-foreground">Landmark: {order.delivery.landmark}</p> : null}
+          {order.delivery.note ? <p className="text-muted-foreground">Note: {order.delivery.note}</p> : null}
+          <p className="pt-1 text-muted-foreground">{order.contact.phone} · {order.contact.email}</p>
+        </Card>
+      ) : (
+        <Card className="space-y-1 text-sm">
+          <h3 className="mb-1 flex items-center gap-2 font-semibold">{viewer === 'seller' ? 'Buyer collects' : 'Pick up'}<Badge tone="warning">Pickup</Badge></h3>
+          <p className="font-medium">{order.contact.name}</p>
+          {viewer === 'seller' ? <p className="text-muted-foreground">The buyer will come to your pickup address{order.pickupAddress ? `: ${order.pickupAddress}` : ''}. No delivery fee was paid.</p> : <p>Collect from: {order.pickupAddress ?? 'the seller'}</p>}
+          <p className="pt-1 text-muted-foreground">{order.contact.phone} · {order.contact.email}</p>
+        </Card>
+      )}
 
       {order.refunds.length ? (
         <Card className="space-y-3">

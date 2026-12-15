@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/Badge';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { ImageOff } from 'lucide-react';
 import Image from 'next/image';
@@ -13,7 +14,7 @@ export function OrderRow({ order, onOpen, seller = false }: { order: OrderSummar
         {order.firstCover ? <Image src={order.firstCover} alt="" fill sizes="56px" className="object-cover" /> : <ImageOff className="size-5" aria-hidden="true" />}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2"><span className="font-mono text-xs font-semibold">{order.orderNumber}</span><OrderStatusBadge status={order.status} /></span>
+        <span className="flex items-center gap-2"><span className="font-mono text-xs font-semibold">{order.orderNumber}</span><OrderStatusBadge status={order.status} />{order.fulfilment === 'pickup' ? <Badge tone="warning">Pickup</Badge> : seller ? <Badge tone="info">{order.shippingFeeKobo > 0 ? 'Delivery paid' : 'Delivery'}</Badge> : null}</span>
         <span className="block truncate text-sm">{order.firstItem ?? 'Order'}{order.itemCount > 1 ? ` + ${order.itemCount - 1} more` : ''}</span>
         <span className="block truncate text-xs text-muted-foreground">{seller ? `${order.contactName ?? ''} · ` : `${order.storeName} · `}{plural(order.itemCount, 'item')} · {formatDate(order.createdAt)}{!seller && order.storeBadge ? <VerifiedBadge kind={order.storeBadge} compact className="ml-2 align-middle" /> : null}</span>
       </span>

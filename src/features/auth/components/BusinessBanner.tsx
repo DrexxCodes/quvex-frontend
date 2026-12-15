@@ -11,7 +11,7 @@ import type { BusinessStatus } from '../types';
 
 type Biz = NonNullable<SessionContext['business']>;
 
-const COLUMNS = 'store_name, username, status, status_reason, suspended_until, logo_url, banner_url, kind, block_publishing';
+const COLUMNS = 'store_name, username, status, status_reason, suspended_until, logo_url, banner_url, kind, block_publishing, pickup_address';
 
 /**
  * Persistent top banner for seller pages. It starts from what the server rendered, then listens for changes to the owner's business row
@@ -43,6 +43,7 @@ export function BusinessBanner({ userId, business }: { userId: string | null; bu
         bannerUrl: data.banner_url as string | null,
         kind: data.kind as Biz['kind'],
         blockPublishing: data.block_publishing as boolean,
+        pickupAddress: data.pickup_address as string | null,
       };
       setSeen((s) => ({ ...s, live: next }));
       router.refresh();

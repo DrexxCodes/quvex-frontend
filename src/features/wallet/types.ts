@@ -76,7 +76,17 @@ export interface SecurityState {
   myQuestions: Array<{ id: string; question: string }>;
 }
 
+/** Lodge money paid by students but not yet released. Net of the Quvex fee for a seller. Not part of the balances until released. */
+export interface EscrowHeld {
+  heldKobo: number;
+  disputedKobo: number;
+  heldCount: number;
+  disputedCount: number;
+  nextReleaseAt: string | null;
+}
+
 export interface WalletSummary {
+  escrow: EscrowHeld;
   balances: { withdrawableKobo: number; pendingKobo: number; heldKobo: number; withdrawnKobo: number; availableKobo: number; owedKobo: number };
   holdPeriodDays: number;
   minWithdrawalKobo: number;

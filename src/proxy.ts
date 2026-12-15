@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { GUEST_ONLY_PATHS, HOME_FOR_ROLE, PROTECTED_PREFIXES } from '@/features/auth/constants';
+import { AUTH_ONLY_PATHS, GUEST_ONLY_PATHS, HOME_FOR_ROLE, PROTECTED_PREFIXES } from '@/features/auth/constants';
+import { safeNext } from '@/features/auth/redirect';
 import type { BusinessStatus, Role } from '@/features/auth/types';
 import { needsStoreRedirect } from '@/features/seller/lib/username';
 import { readSession } from '@/lib/supabase/proxy';
@@ -20,7 +21,8 @@ export async function proxy(request: NextRequest) {
     url.pathname = store;
     return NextResponse.redirect(url, 308);
   }
-  const needsAuth = PROTECTED_PREFIXES.some((p) => matches(pathname, p));
+  const bare = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const needsAuth = PROTECTED_PREFIXES.some((p) => matches(pathname, p)) || AUTH_ONLY_PATHS.some((p) => p === bare);
   const guestOnly = GUEST_ONLY_PATHS.some((p) => matches(pathname, p));
 
   const session = await readSession(request);
@@ -47,7 +49,15 @@ export async function proxy(request: NextRequest) {
   const role: Role = (profile?.role as Role | undefined) ?? 'user';
   const status = business?.status as BusinessStatus | undefined;
 
-  if (guestOnly) return go(HOME_FOR_ROLE[role]);
+  if (guestOnly) {
+    // Already signed in (say, in another tab) and sent to login from checkout: carry on to where they were going. Admins cannot buy, so they go home.
+    const next = role === 'admin' ? null : request.nextUrl.searchParams.get('next');
+    const target = next ? safeNext(next, HOME_FOR_ROLE[role]) : HOME_FOR_ROLE[role];
+    const url = new URL(target, request.nextUrl.origin);
+    const res = NextResponse.redirect(url);
+    session.response.cookies.getAll().forEach((c) => res.cookies.set(c));
+    return res;
+  }
 
   if (matches(pathname, '/admin') && role !== 'admin') {
     // Do not reveal that the admin area exists.

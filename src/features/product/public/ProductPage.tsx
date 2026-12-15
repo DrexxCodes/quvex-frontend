@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, ImageOff, ShieldCheck, ShoppingCart } from 'lucide-react';
+import { ChevronRight, ImageOff, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -8,7 +8,8 @@ import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
-import { QuantityStepper, useCart } from '@/features/cart';
+import { QuantityStepper } from '@/features/cart';
+import { saveDirectLines } from '@/features/checkout/storage';
 import { ReportButton } from '@/features/roommates';
 import { SellerCard } from '@/features/seller';
 import { cn } from '@/lib/cn';
@@ -46,10 +47,9 @@ function Gallery({ p }: { p: ProductDetail }) {
   );
 }
 
-/** The product page: photos, options with live price, quantity, and a floating Add to cart / Buy now bar. */
+/** The product page: photos, options with live price, quantity, and a floating Buy now bar. Buying several things from one seller is done on that seller's store page. */
 export function ProductPage({ product: p }: { product: ProductDetail }) {
   const router = useRouter();
-  const { add } = useCart();
   const [sel, setSel] = useState<Selection>({});
   const [qty, setQty] = useState(1);
   const [warn, setWarn] = useState(false);
@@ -69,11 +69,11 @@ export function ProductPage({ product: p }: { product: ProductDetail }) {
     }
     return true;
   };
-  const addToCart = () => guard() && add(line(), { open: true });
   const buyNow = () => {
     if (!guard()) return;
-    add(line());
-    router.push('/checkout');
+    // Buy now checks this one product out on its own; the store basket is left alone.
+    saveDirectLines([line()]);
+    router.push('/checkout?now=1');
   };
 
   return (
@@ -158,7 +158,6 @@ export function ProductPage({ product: p }: { product: ProductDetail }) {
       <div className="glass fixed inset-x-3 bottom-[max(5.25rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl rounded-full p-2 shadow-float md:bottom-4">
         <div className="flex items-center gap-2">
           <div className="hidden pl-4 sm:block"><p className="text-xs text-muted-foreground">Total</p><p className="font-semibold tabular-nums">{formatNaira(unit * quantity)}</p></div>
-          <Button variant="outline" size="lg" className="flex-1 bg-background" disabled={!buyable} onClick={addToCart}><ShoppingCart className="size-4" aria-hidden="true" />Add to cart</Button>
           <Button size="lg" className="flex-1" disabled={!buyable} onClick={buyNow}>Buy now</Button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import type { OrderReviewData } from '@/features/reviews/types';
 import type { BadgeKind } from '@/components/ui/VerifiedBadge';
 
 export type LodgeStatus = 'draft' | 'pending_review' | 'active' | 'rejected' | 'paused' | 'rented' | 'expired' | 'archived';
@@ -169,12 +170,14 @@ export interface Booking extends BookingSummary {
   releasedKobo: number;
   refundedKobo: number;
   refundFailure: string | null;
-  agent: { storeName: string; username: string; badge: BadgeKind | null; phone: string | null; whatsapp: string | null };
+  agent: { storeName: string; username: string; logoUrl: string | null; badge: BadgeKind | null; phone: string | null; whatsapp: string | null };
   buyer: { name: string; email: string; phone: string };
   events: Array<{ id: string; kind: string; message: string; actorRole: string | null; createdAt: string }>;
   dispute: Dispute | null;
   autoReleaseDays: number;
-  can: { confirm: boolean; openDispute: boolean; withdrawDispute: boolean; addNote: boolean; resolve: boolean; retryRefund: boolean };
+  /** The student's review of the agent, once given. */
+  review: OrderReviewData | null;
+  can: { review: boolean; editReview: boolean; confirm: boolean; openDispute: boolean; withdrawDispute: boolean; addNote: boolean; resolve: boolean; retryRefund: boolean };
 }
 
 export interface CheckoutStart {

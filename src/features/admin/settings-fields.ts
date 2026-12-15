@@ -1,13 +1,13 @@
 import { koboToNairaText, nairaToKobo } from '@/lib/format';
 import type { PlatformSettings } from '@/features/settings';
 
-type Numeric = 'feePercentBps' | 'feeFlatKobo' | 'holdPeriodDays' | 'minWithdrawalKobo' | 'pinLockoutMinutes' | 'reservationMinutes' | 'lodgeAutoReleaseDays' | 'listingExpiryDays' | 'refundWindowDays' | 'refundSellerResponseDays' | 'kycPurgeDays' | 'roommateExpiryDays';
+type Numeric = 'feePercentBps' | 'feeFlatKobo' | 'shippingFeeKobo' | 'holdPeriodDays' | 'minWithdrawalKobo' | 'pinLockoutMinutes' | 'reservationMinutes' | 'lodgeAutoReleaseDays' | 'listingExpiryDays' | 'refundWindowDays' | 'refundSellerResponseDays' | 'orderAutoConfirmDays' | 'reviewEditWindowHours' | 'kycPurgeDays' | 'roommateExpiryDays';
 
 export interface NumberField {
   key: Numeric;
   label: string;
   hint: string;
-  unit: 'percent' | 'naira' | 'days' | 'minutes';
+  unit: 'percent' | 'naira' | 'days' | 'minutes' | 'hours';
   min: number;
   max: number;
 }
@@ -16,6 +16,7 @@ export interface NumberField {
 export const NUMBER_FIELDS: NumberField[] = [
   { key: 'feePercentBps', label: 'Platform fee', hint: 'Percent taken from each sale (Stage 6).', unit: 'percent', min: 0, max: 50 },
   { key: 'feeFlatKobo', label: 'Flat fee per order', hint: 'Added to the percent fee (Stage 6).', unit: 'naira', min: 0, max: 100_000 },
+  { key: 'shippingFeeKobo', label: 'Delivery fee per order', hint: 'Charged once for each seller order that is delivered. The seller keeps all of it. 0 means free delivery. Pickup is always free.', unit: 'naira', min: 0, max: 1_000_000 },
   { key: 'holdPeriodDays', label: 'Hold period', hint: 'Days earnings wait before they can be withdrawn.', unit: 'days', min: 0, max: 90 },
   { key: 'minWithdrawalKobo', label: 'Minimum withdrawal', hint: 'Smallest payout a seller can ask for.', unit: 'naira', min: 1, max: 10_000_000 },
   { key: 'pinLockoutMinutes', label: 'PIN lockout', hint: 'Minutes a wallet PIN stays locked after too many tries.', unit: 'minutes', min: 1, max: 1440 },
@@ -23,12 +24,14 @@ export const NUMBER_FIELDS: NumberField[] = [
   { key: 'lodgeAutoReleaseDays', label: 'Lodge auto release', hint: 'Days before an unconfirmed lodge booking is released.', unit: 'days', min: 1, max: 60 },
   { key: 'listingExpiryDays', label: 'Listing expiry', hint: 'Days before a listing needs renewing.', unit: 'days', min: 1, max: 365 },
   { key: 'refundWindowDays', label: 'Refund window', hint: 'Days after delivery a buyer can ask for a refund.', unit: 'days', min: 1, max: 60 },
+  { key: 'orderAutoConfirmDays', label: 'Auto-confirm delivery', hint: 'Days after delivery before an order is confirmed for the buyer, if they have not confirmed it or reported a problem.', unit: 'days', min: 1, max: 60 },
+  { key: 'reviewEditWindowHours', label: 'Review edit window', hint: 'Hours after posting that a buyer can still change their review. 0 turns editing off.', unit: 'hours', min: 0, max: 720 },
   { key: 'refundSellerResponseDays', label: 'Seller response time', hint: 'Days a seller has to answer a refund before the buyer can escalate.', unit: 'days', min: 1, max: 30 },
   { key: 'kycPurgeDays', label: 'ID photo retention', hint: 'Days after a decision before ID photos are deleted automatically.', unit: 'days', min: 1, max: 365 },
   { key: 'roommateExpiryDays', label: 'Roommate post expiry', hint: 'Days before a roommate post needs renewing (14 or 21 is typical).', unit: 'days', min: 7, max: 60 },
 ];
 
-export const UNIT_SUFFIX = { percent: '%', naira: '₦', days: 'days', minutes: 'min' } as const;
+export const UNIT_SUFFIX = { percent: '%', naira: '₦', days: 'days', minutes: 'min', hours: 'hours' } as const;
 
 /** Setting value to what the input shows. */
 export function toText(f: NumberField, s: PlatformSettings): string {

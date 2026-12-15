@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { useCart } from '@/features/cart';
 import { useSession } from '@/features/auth/hooks/use-session';
 import { checkoutApi } from '../api';
-import { clearPendingPayment, orderLinkFor } from '../storage';
+import { clearPendingPayment, orderLinkFor, readPendingPayments } from '../storage';
 import type { VerifyResult } from '../types';
 
 const MAX_TRIES = 8;
@@ -25,9 +25,12 @@ export function ReturnScreen() {
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
   const cleared = useRef(false);
+  // read once, before anything else (the app wide sync) can drop the pending record
+  const direct = useRef<boolean | null>(null);
 
   useEffect(() => {
     if (!reference || !ready) return;
+    if (direct.current === null) direct.current = readPendingPayments().some((p) => p.reference === reference && p.direct);
     let stop = false;
     const wait = tries === 0 ? 0 : Math.min(1000 * tries, 4000);
     const t = setTimeout(() => {
@@ -53,7 +56,8 @@ export function ReturnScreen() {
   useEffect(() => {
     if (result?.status === 'paid' && !cleared.current) {
       cleared.current = true;
-      clear();
+      // a Buy now purchase never came from the basket, so the basket stays as it is
+      if (!direct.current) clear();
     }
     if (result && result.status !== 'pending') clearPendingPayment(result.reference);
   }, [result, clear]);

@@ -13,6 +13,7 @@ import { DatePicker } from '@/components/ui/DatePicker';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { AlertsCard } from '@/features/inventory';
 import { ORDER_STATUS, errorText, useAuthedApi } from '@/features/orders';
+import { EscrowCard } from '@/features/wallet';
 import { cn } from '@/lib/cn';
 import { formatDate, formatNaira, lagosDay, plural } from '@/lib/format';
 import { sellerAnalyticsApi } from '../api';
@@ -130,6 +131,8 @@ export function SellerDashboard({ storeName, children }: { storeName: string; ch
             <Kpi label="Items sold" value={String(t!.itemsSold)} delta={<Delta current={t!.itemsSold} previous={p!.itemsSold} />} />
             <Kpi label="Average order" value={formatNaira(t!.averageOrderKobo)} delta={<Delta current={t!.averageOrderKobo} previous={p!.averageOrderKobo} />} />
           </section>
+
+          <EscrowCard escrow={data.escrow} />
 
           <ChartCard
             title="Sales"

@@ -1,6 +1,8 @@
 import type { BadgeKind } from '@/components/ui/VerifiedBadge';
+import type { OrderReviewData } from '@/features/reviews/types';
 
 export type OrderStatus = 'pending_payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'completed' | 'cancelled' | 'refunded' | 'disputed';
+export type Fulfilment = 'delivery' | 'pickup';
 export type SellerAction = 'process' | 'ship' | 'deliver';
 export type RefundStatus = 'requested' | 'rejected' | 'escalated' | 'processing' | 'refunded' | 'failed' | 'withdrawn';
 
@@ -15,6 +17,9 @@ export interface OrderSummary {
   storeName: string;
   storeBadge: BadgeKind | null;
   totalKobo: number;
+  /** The part of the total that was delivery. 0 for pickup or free delivery. */
+  shippingFeeKobo: number;
+  fulfilment: Fulfilment;
   refundedKobo: number;
   itemCount: number;
   firstItem: string | null;
@@ -76,6 +81,10 @@ export interface OrderDetail {
   storeBadge: BadgeKind | null;
   subtotalKobo: number;
   serviceFeeKobo: number;
+  shippingFeeKobo: number;
+  fulfilment: Fulfilment;
+  /** Pickup orders: where the buyer collects. */
+  pickupAddress: string | null;
   totalKobo: number;
   refundedKobo: number;
   trackingNote: string | null;
@@ -85,12 +94,15 @@ export interface OrderDetail {
   deliveredAt: string | null;
   completedAt: string | null;
   contact: { name: string; email: string; phone: string };
-  delivery: { address: string; city: string; state: string; landmark: string | null; note: string | null };
+  /** Null for pickup orders. */
+  delivery: null | { address: string; city: string; state: string; landmark: string | null; note: string | null };
   items: OrderItem[];
   events: Array<{ id: string; kind: string; message: string; actorRole: string | null; createdAt: string }>;
   refunds: Refund[];
+  /** The buyer's rating of the seller for this order, once given. */
+  review: OrderReviewData | null;
   sellerNetKobo?: number;
-  can: { confirmReceived: boolean; requestRefund: boolean; refundWindowEndsAt: string | null; sellerAction: SellerAction | null };
+  can: { review: boolean; editReview: boolean; confirmReceived: boolean; requestRefund: boolean; refundWindowEndsAt: string | null; sellerAction: SellerAction | null };
 }
 
 export interface Page<T> {

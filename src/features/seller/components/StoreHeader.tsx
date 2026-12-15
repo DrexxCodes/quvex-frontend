@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { ReportButton } from '@/features/roommates';
 import { formatDate, plural } from '@/lib/format';
 import { DEFAULT_COVER, KIND_LABEL } from '../constants';
+import { storePath } from '../lib/username';
 import type { SellerProfile } from '../types';
 import { RatingLine } from './RatingLine';
 import { StartChatButton } from '@/features/chat';
@@ -31,7 +32,7 @@ export function StoreHeader({ seller }: { seller: SellerProfile }) {
         <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3 text-sm">
           <div><dt className="text-xs text-muted-foreground">Products</dt><dd className="font-semibold">{seller.productCount}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Sold</dt><dd className="font-semibold">{plural(seller.soldCount, 'item')}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Rating</dt><dd><RatingLine rating={seller.rating} /></dd></div>
+          <div><dt className="text-xs text-muted-foreground">Rating</dt><dd><RatingLine rating={seller.rating} href={`${storePath(seller.username)}?tab=reviews`} /></dd></div>
           <div><dt className="text-xs text-muted-foreground">Member since</dt><dd className="font-semibold">{formatDate(seller.joinedAt, { month: 'long', year: 'numeric' })}</dd></div>
         </dl>
       </div>

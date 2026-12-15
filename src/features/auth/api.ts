@@ -10,8 +10,8 @@ export const authApi = {
   usernameAvailable: (username: string, signal?: AbortSignal) =>
     api<{ available: boolean; reason: string | null }>(`/auth/username-available?username=${encodeURIComponent(username)}`, signal ? { signal } : {}),
 
-  /** Logo and cover. `null` clears one (the default cover or a generated logo shows again). */
-  updateStore: (token: string, body: { logoUrl?: string | null; bannerUrl?: string | null }) =>
+  /** Logo, cover and pickup address. `null` clears one (the default cover or a generated logo shows again; no pickup address turns pickup off). */
+  updateStore: (token: string, body: { logoUrl?: string | null; bannerUrl?: string | null; pickupAddress?: string | null }) =>
     api<{ business: Business }>('/auth/seller/store', { method: 'PATCH', token, body }),
 
   onboardSeller: (

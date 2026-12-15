@@ -3,16 +3,18 @@
 import { useState } from 'react';
 import { env } from '@/lib/env';
 import { useSupabase } from '../hooks/use-session';
+import { safeNext } from '../redirect';
 import { AuthNotice } from './AuthButton';
 
-export function ResendVerification({ email }: { email: string }) {
+/** `next` is where the confirmation link should lead (the checkout, say), so a resend does not lose it. */
+export function ResendVerification({ email, next = null }: { email: string; next?: string | null }) {
   const supabase = useSupabase();
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
 
   async function resend() {
     if (!supabase || !email) return setState('error');
     setState('busy');
-    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${env.appUrl}/auth/callback` } });
+    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${env.appUrl}/auth/callback?next=${encodeURIComponent(safeNext(next))}` } });
     setState(error ? 'error' : 'sent');
   }
 

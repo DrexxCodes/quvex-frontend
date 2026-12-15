@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { AuthShell, LoginForm, Underlined } from '@/features/auth/components';
+import { withNext } from '@/features/auth/redirect';
 
 export const metadata = { title: 'Sign in' };
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+  const { next } = await searchParams;
   return (
     <AuthShell
       title={<>Welcome <Underlined>back.</Underlined></>}
@@ -12,7 +14,7 @@ export default function LoginPage() {
       footer={
         <>
           New to Quvex?{' '}
-          <Link href="/signup" className="font-semibold text-emerald-200 underline-offset-4 hover:text-white hover:underline">
+          <Link href={withNext('/signup', typeof next === 'string' ? next : null)} className="font-semibold text-emerald-200 underline-offset-4 hover:text-white hover:underline">
             Create an account
           </Link>
         </>

@@ -35,7 +35,7 @@ function Results({ username, query, initial, searching }: { username: string; qu
     <div className="space-y-6">
       {items.length ? (
         // content-visibility keeps off-screen cards from costing layout and paint, which is what keeps long stores smooth.
-        <div className="[&_li]:[contain-intrinsic-size:auto_280px] [&_li]:[content-visibility:auto]"><ProductGrid items={items} /></div>
+        <div className="[&_li]:[contain-intrinsic-size:auto_280px] [&_li]:[content-visibility:auto]"><ProductGrid items={items} canAdd /></div>
       ) : (
         <ProductGridSkeleton />
       )}

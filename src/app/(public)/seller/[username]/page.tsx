@@ -2,7 +2,9 @@ import { WifiOff } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { StateCard } from '@/features/catalog';
-import { STORE_SORTS, StoreHeader, StoreProducts, parseStoreParam } from '@/features/seller';
+import { StoreReviews } from '@/features/reviews';
+import { loadStoreReviews } from '@/features/reviews/server';
+import { STORE_SORTS, StoreHeader, StoreProducts, StoreTabs, parseStoreParam } from '@/features/seller';
 import type { StoreSort } from '@/features/seller';
 import { loadStore, loadStoreFirstPage } from '@/features/seller/server';
 
@@ -35,13 +37,16 @@ export default async function StorePage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const sort = parseSort(first(sp.sort));
   const q = first(sp.q).trim().slice(0, 80);
-  const initial = await loadStoreFirstPage(username, sort, q);
+  const tab = first(sp.tab) === 'reviews' ? 'reviews' : 'products';
   const { seller } = result;
+  const reviewsPage = tab === 'reviews' ? await loadStoreReviews(username) : null;
+  const initial = tab === 'products' ? await loadStoreFirstPage(username, sort, q) : null;
 
   return (
     <div className="space-y-5">
       <StoreHeader seller={seller} />
-      <StoreProducts username={seller.username} storeName={seller.storeName} sort={sort} q={q} initial={initial} />
+      <StoreTabs username={seller.username} active={tab} reviewCount={seller.rating?.count ?? 0} />
+      {tab === 'reviews' ? <StoreReviews username={seller.username} initial={reviewsPage} /> : <StoreProducts username={seller.username} storeName={seller.storeName} sort={sort} q={q} initial={initial} />}
     </div>
   );
 }

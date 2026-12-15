@@ -10,6 +10,7 @@ import { Field, Input, Textarea } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Switch } from '@/components/ui/Switch';
 import { errorText, useAuthedApi } from '@/features/orders/hooks/use-api';
+import { AdminBusinessReviews } from '@/features/reviews/components/AdminBusinessReviews';
 import { usePaged } from '@/features/orders/hooks/use-paged';
 import { useInView } from '@/hooks/use-in-view';
 import { formatDate } from '@/lib/format';
@@ -164,6 +165,7 @@ function BusinessSheet({ id, onClose, onDone }: { id: string | null; onClose: ()
               <p className="text-xs text-muted-foreground">A banned store is hidden from shoppers and its owner cannot sell or withdraw. Only an admin can restore it.</p>
             </div>
           ) : (
+            <>
             <section aria-label="History" className="space-y-2">
               <h3 className="text-sm font-semibold">History</h3>
               {d && d.history.length ? (
@@ -177,6 +179,8 @@ function BusinessSheet({ id, onClose, onDone }: { id: string | null; onClose: ()
                 </ul>
               ) : <p className="text-sm text-muted-foreground">No moderation actions yet.</p>}
             </section>
+            <AdminBusinessReviews businessId={b.id} />
+            </>
           )}
           {error ? <p role="alert" className="rounded-card bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p> : null}
         </div>

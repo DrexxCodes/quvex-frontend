@@ -12,7 +12,8 @@ import { AddToCartButton } from './AddToCartButton';
 const OVERLAY = 'bg-card text-foreground shadow-sm ring-1 ring-border';
 
 /** Storefront tile. Sold out is a labelled badge, never colour alone. */
-export function ProductCard({ product, priority = false }: { product: ProductCardData; priority?: boolean }) {
+/** `canAdd` shows the basket button. Only a store page sets it: elsewhere a product is bought with Buy now. */
+export function ProductCard({ product, priority = false, canAdd = false }: { product: ProductCardData; priority?: boolean; canAdd?: boolean }) {
   const { seller } = product;
   const onSale = product.compareAtPriceKobo !== null && product.compareAtPriceKobo > product.priceKobo;
   return (
@@ -51,7 +52,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           <Avatar seed={seller.username} kind="seller" src={seller.logoUrl} size={20} />
           <span className="truncate">{seller.storeName}</span>
         </Link>
-        <AddToCartButton productId={product.id} title={product.title} inStock={product.inStock} needsOptions={product.needsOptions} />
+        {canAdd ? <AddToCartButton productId={product.id} title={product.title} inStock={product.inStock} needsOptions={product.needsOptions} sellerKey={seller.username} storeName={seller.storeName} /> : null}
       </div>
     </article>
   );

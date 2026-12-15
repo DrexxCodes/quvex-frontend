@@ -7,7 +7,7 @@ import { cleanRef, validRef } from '@/features/referrals/lib/ref';
 import { env } from '@/lib/env';
 import { useSupabase } from '../hooks/use-session';
 import { friendlyAuthError } from '../messages';
-import { safeNext } from '../redirect';
+import { isCheckoutNext, safeNext } from '../redirect';
 import { fieldErrors, signupSchema } from '../schemas';
 import { AuthButton, AuthNotice } from './AuthButton';
 import { AuthField } from './AuthField';
@@ -52,12 +52,13 @@ export function SignupForm() {
       router.replace(next);
       router.refresh();
     } else {
-      router.replace(`/verify-email?email=${encodeURIComponent(parsed.data.email)}`);
+      router.replace(`/verify-email?email=${encodeURIComponent(parsed.data.email)}${next === '/' ? '' : `&next=${encodeURIComponent(next)}`}`);
     }
   }
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
+      {isCheckoutNext(next) ? <AuthNotice tone="info">Create an account to finish checking out. Your items are saved.</AuthNotice> : null}
       {formError ? <AuthNotice tone="error">{formError}</AuthNotice> : null}
       <AuthField label="Full name" name="fullName" autoComplete="name" placeholder="Ada Okafor" error={errors.fullName} />
       <AuthField label="Email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" error={errors.email} />

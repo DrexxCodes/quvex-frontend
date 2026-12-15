@@ -42,6 +42,8 @@ export interface QuoteLine {
 export interface QuoteGroup {
   seller: QuoteSeller;
   feeMode: 'absorb' | 'pass';
+  /** Where the buyer collects. Null = this store does not offer pickup. */
+  pickupAddress: string | null;
   lines: QuoteLine[];
   subtotalKobo: number;
   serviceFeeKobo: number;
@@ -53,6 +55,9 @@ export interface Quote {
   itemCount: number;
   subtotalKobo: number;
   serviceFeeKobo: number;
+  /** Goods plus service fee. Delivery is added at checkout, only when the buyer picks it. */
   totalKobo: number;
+  /** The flat fee one seller order costs when delivered (set by an admin). */
+  shippingFeeKobo: number;
   payable: boolean;
 }

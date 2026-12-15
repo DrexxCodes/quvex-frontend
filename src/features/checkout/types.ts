@@ -9,6 +9,8 @@ export interface CheckoutForm {
   note: string;
 }
 
+export type Fulfilment = 'delivery' | 'pickup';
+
 export interface CheckoutStart {
   checkoutId: string;
   reference: string;

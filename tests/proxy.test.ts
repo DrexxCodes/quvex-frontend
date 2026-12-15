@@ -49,6 +49,18 @@ describe('proxy: guests', () => {
     expect(res.headers.get('location')).toBeNull();
   });
 
+  it('sends /checkout to login and keeps the Buy now query so they come back to it', async () => {
+    expect(location(await run('/checkout'))).toBe(`/login?next=${encodeURIComponent('/checkout')}`);
+    expect(location(await run('/checkout?now=1'))).toBe(`/login?next=${encodeURIComponent('/checkout?now=1')}`);
+    expect(location(await run('/checkout/'))).toMatch(/^\/login\/?\?next=%2Fcheckout/); // a trailing slash is no way round
+  });
+
+  it('leaves the Paystack return page open', async () => {
+    const res = await run('/checkout/return?reference=ord_abc');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+  });
+
   it('does not confuse /administrator or /accounting with protected prefixes', async () => {
     expect((await run('/administrator')).status).toBe(200);
     expect((await run('/accounting')).status).toBe(200);
@@ -70,6 +82,14 @@ describe('proxy: buyers', () => {
     expect(res.headers.get('location')).toBeNull();
   });
   it('is bounced away from login to the home page', async () => expect(location(await run('/login'))).toBe('/'));
+  it('can open checkout', async () => {
+    expect((await run('/checkout')).status).toBe(200);
+    expect((await run('/checkout?now=1')).status).toBe(200);
+  });
+  it('is sent on to checkout from login, and ignores an unsafe next', async () => {
+    expect(location(await run(`/login?next=${encodeURIComponent('/checkout?now=1')}`))).toBe('/checkout?now=1');
+    expect(location(await run(`/signup?next=${encodeURIComponent('//evil.com')}`))).toBe('/');
+  });
   it('can still use reset-password (recovery session)', async () => expect((await run('/reset-password')).status).toBe(200));
 });
 
@@ -99,6 +119,9 @@ describe('proxy: sellers', () => {
 
 describe('proxy: admins', () => {
   beforeEach(() => as('admin'));
+  it('does not carry an admin on to checkout from login', async () => {
+    expect(location(await run(`/login?next=${encodeURIComponent('/checkout')}`))).toBe('/admin');
+  });
   it('reaches admin', async () => expect((await run('/admin/settings')).status).toBe(200));
   it('is sent to admin from the seller dashboard and from login', async () => {
     expect(location(await run('/dashboard'))).toBe('/admin');
